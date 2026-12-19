@@ -5,6 +5,7 @@ import asyncio
 import logging
 import signal
 import sys
+from contextlib import suppress
 
 from prometheus_client import start_http_server
 from redis.asyncio import Redis
@@ -13,6 +14,7 @@ from sqlalchemy.ext.asyncio import create_async_engine
 from pontual.carris.client import CarrisClient
 from pontual.config import IngestorSettings
 from pontual.db.repository import Repository
+from pontual.gtfs import refresh as gtfs
 from pontual.ingestor.service import Ingestor
 from pontual.ingestor.snapshot import Snapshot
 from pontual.observability.logs import configure_logging
@@ -35,7 +37,24 @@ async def run(settings: IngestorSettings, duration_s: float | None) -> None:
         ) as http:
             ingestor = Ingestor(CarrisClient(http), Repository(engine), Snapshot(redis))
             logger.info("polling every %.0f s", settings.poll_interval_s)
-            await ingestor.run(settings.poll_interval_s, stop, duration_s)
+            async with CarrisClient.create_http(
+                settings.carris_base_url,
+                settings.carris_user_agent,
+                timeout=gtfs.DOWNLOAD_TIMEOUT,
+            ) as downloads:
+                daily = asyncio.create_task(
+                    gtfs.schedule(
+                        lambda: gtfs.refresh(downloads, settings.database_url),
+                        Repository(engine),
+                        stop,
+                    )
+                )
+                try:
+                    await ingestor.run(settings.poll_interval_s, stop, duration_s)
+                finally:
+                    daily.cancel()
+                    with suppress(asyncio.CancelledError):
+                        await daily
     finally:
         await redis.aclose()
         await engine.dispose()

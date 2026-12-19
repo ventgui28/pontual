@@ -1,10 +1,10 @@
-"""Writes done by the ingestor."""
+"""Writes done by the ingestor and the GTFS refresh."""
 
 from collections.abc import Sequence
 from dataclasses import asdict, dataclass
 from datetime import datetime
 
-from sqlalchemy import bindparam, func, insert
+from sqlalchemy import bindparam, func, insert, select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncEngine
 
@@ -59,3 +59,10 @@ class Repository:
     async def record_run(self, run: RunRecord) -> None:
         async with self._engine.begin() as connection:
             await connection.execute(insert(IngestRun).values(**asdict(run)))
+
+    async def last_success(self, source: str) -> datetime | None:
+        query = select(func.max(IngestRun.started_at)).where(
+            IngestRun.source == source, IngestRun.status == "ok"
+        )
+        async with self._engine.connect() as connection:
+            return (await connection.execute(query)).scalar_one()
