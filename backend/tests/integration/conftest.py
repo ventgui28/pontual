@@ -17,6 +17,7 @@ from testcontainers.core.container import DockerContainer
 from testcontainers.core.wait_strategies import LogMessageWaitStrategy
 
 from alembic import command
+from pontual.db.models import Base
 
 BACKEND = Path(__file__).resolve().parents[2]
 PASSWORD = "test-only"  # noqa: S105 - throwaway container
@@ -88,7 +89,7 @@ def migrated_url(database_url: str) -> str:
 async def engine(migrated_url: str) -> AsyncIterator[AsyncEngine]:
     engine = create_async_engine(migrated_url)
     async with engine.begin() as connection:
-        await connection.execute(text("TRUNCATE vehicle_position, ingest_run"))
+        await connection.execute(text(f"TRUNCATE {', '.join(Base.metadata.tables)}"))
     yield engine
     await engine.dispose()
 

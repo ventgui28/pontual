@@ -1,11 +1,8 @@
 import json
 from datetime import UTC, datetime, timedelta
-from pathlib import Path
 
 import pytest
-from helpers import Record
-
-FIXTURES = Path(__file__).resolve().parent / "fixtures"
+from helpers import FIXTURES, Record
 
 
 @pytest.fixture

@@ -85,9 +85,11 @@ class CarrisClient:
         self._rng = rng or random.Random()  # noqa: S311 - jitter, not cryptography
 
     @staticmethod
-    def create_http(base_url: str, user_agent: str) -> httpx.AsyncClient:
+    def create_http(
+        base_url: str, user_agent: str, *, timeout: httpx.Timeout = TIMEOUT
+    ) -> httpx.AsyncClient:
         return httpx.AsyncClient(
-            base_url=base_url, headers={"User-Agent": user_agent}, timeout=TIMEOUT
+            base_url=base_url, headers={"User-Agent": user_agent}, timeout=timeout
         )
 
     async def fetch_vehicles(self) -> list[JsonValue]:
