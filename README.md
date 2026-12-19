@@ -10,7 +10,8 @@ Precisas de Docker, [uv](https://docs.astral.sh/uv/), Node 26 e make.
 
 ```sh
 cp .env.example .env
-make dev    # Postgres e Redis locais
+make install
+make dev    # Postgres e Redis locais + servidor web
 make test
 make lint
 ```
