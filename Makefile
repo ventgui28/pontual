@@ -3,7 +3,7 @@ COMPOSE = docker compose -f docker-compose.dev.yml
 BACKEND = uv run --directory backend
 WEB = npm --prefix web run
 
-.PHONY: install dev down test test-backend test-web lint lint-backend lint-web fmt
+.PHONY: install dev dev-web migrate ingest down test test-backend test-web lint lint-backend lint-web fmt
 
 install:
 	uv sync --directory backend
@@ -11,7 +11,17 @@ install:
 
 dev:
 	$(COMPOSE) up -d --wait
+	$(MAKE) migrate
+	$(MAKE) -j2 dev-web ingest
+
+dev-web:
 	$(WEB) dev
+
+migrate:
+	$(BACKEND) alembic upgrade head
+
+ingest:
+	$(BACKEND) python -m pontual.ingestor
 
 down:
 	$(COMPOSE) down
@@ -19,7 +29,7 @@ down:
 test: test-backend test-web
 
 test-backend:
-	$(BACKEND) pytest
+	$(BACKEND) pytest --cov=pontual --cov-report=term
 
 test-web:
 	$(WEB) test
