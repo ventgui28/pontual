@@ -1,0 +1,35 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Node
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+playwright-report/
+test-results/
+
+# Terraform
+.terraform/
+*.tfstate*
+*.tfvars
+
+# Data and editors
+.cache/
+*.log
+.DS_Store
+.idea/
+.vscode/
+.claude/settings.local.json
