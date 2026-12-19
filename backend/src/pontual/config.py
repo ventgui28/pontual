@@ -22,3 +22,12 @@ class IngestorSettings(DatabaseSettings):
     poll_interval_s: float = Field(default=10.0, gt=0)
     metrics_host: str = "127.0.0.1"
     metrics_port: int = 9101
+
+
+class ApiSettings(DatabaseSettings):
+    redis_url: str
+    api_host: str = "127.0.0.1"
+    api_port: int = 8000
+    rate_limit_per_minute: int = Field(default=120, gt=0)
+    # Comma separated; only needed when the web app is served from another origin.
+    cors_origins: str = ""

@@ -10,17 +10,16 @@ from contextlib import suppress
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Protocol
-from zoneinfo import ZoneInfo
 
 import httpx
 
 from pontual.db.repository import RunRecord
 from pontual.gtfs.load import LoadResult, load_feed
+from pontual.gtfs.service_day import LISBON
 
 logger = logging.getLogger(__name__)
 
 SOURCE = "gtfs"
-LISBON = ZoneInfo("Europe/Lisbon")
 DAILY_AT = (3, 30)
 MAX_AGE = timedelta(hours=24)
 RETRY_AFTER = timedelta(minutes=15)
