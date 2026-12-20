@@ -57,9 +57,9 @@ def seconds(value: str) -> int | None:
     return hours * 3600 + minutes * 60 + secs
 
 
-def metres(kilometres: str) -> float | None:
-    """shape_dist_traveled is published in kilometres."""
-    return float(kilometres) * 1000 if kilometres else None
+def distance(value: str) -> float | None:
+    """shape_dist_traveled as published: in kilometres or in metres, depending on the agency."""
+    return float(value) if value else None
 
 
 def gtfs_date(value: str) -> date:

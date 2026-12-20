@@ -1,3 +1,5 @@
+import csv
+import io
 import zipfile
 from datetime import UTC, datetime
 from pathlib import Path
@@ -35,6 +37,29 @@ def rewrite(target: Path, name: str, old: str, new: str) -> Path:
     return target
 
 
+def in_metres(target: Path, plan: str) -> Path:
+    """The fixture with the distances of one plan in metres, as some agencies publish them."""
+    with zipfile.ZipFile(FEED) as source, zipfile.ZipFile(target, "w") as out:
+        for member in source.namelist():
+            content = source.read(member).decode("utf-8-sig")
+            if member == "stop_times.txt":
+                reader = csv.DictReader(io.StringIO(content, newline=""))
+                assert reader.fieldnames is not None
+                buffer = io.StringIO()
+                writer = csv.DictWriter(buffer, reader.fieldnames)
+                writer.writeheader()
+                converted = 0
+                for row in reader:
+                    if row["trip_id"].startswith(plan) and row["shape_dist_traveled"]:
+                        row["shape_dist_traveled"] = str(float(row["shape_dist_traveled"]) * 1000)
+                        converted += 1
+                    writer.writerow(row)
+                assert converted
+                content = buffer.getvalue()
+            out.writestr(member, content)
+    return target
+
+
 async def schema_of(engine: AsyncEngine) -> list[tuple[object, ...]]:
     names = ", ".join(f"'{table}'" for table in TABLES)
     return await rows(
@@ -60,16 +85,31 @@ async def test_loads_the_feed(engine: AsyncEngine, migrated_url: str) -> None:
         == 1
     )
     assert await scalar(engine, "SELECT stop_id FROM stop_alias WHERE alias = '010009'") == "310009"
-    # Kilometres became metres: a bus line is thousands of metres long.
-    longest = await scalar(engine, "SELECT max(dist_traveled_m) FROM pattern_stop")
-    assert isinstance(longest, float)
-    assert 1_000 < longest < 200_000
     assert await scalar(engine, "SELECT max(scheduled_arrival) FROM stop_time") > 86_400  # type: ignore[operator]
     assert await rows(engine, "SELECT sha256, valid_from::text, valid_to::text FROM gtfs_feed") == [
         ("a", "2026-12-18", "2027-06-30")
     ]
     # The swapped-in tables have the same indexes as the migrated ones.
     assert await schema_of(engine) == before
+
+
+@pytest.mark.parametrize("metres_plan", [None, "[4MRT5]"])
+async def test_stop_distances_are_in_metres(
+    engine: AsyncEngine, migrated_url: str, tmp_path: Path, metres_plan: str | None
+) -> None:
+    path = in_metres(tmp_path / "mixed.zip", metres_plan) if metres_plan else FEED
+
+    await load_feed(migrated_url, path, "a", NOW)
+
+    # The last stop of a pattern is about as far along as its shape is long.
+    ratios = await rows(
+        engine,
+        "SELECT p.id, max(s.dist_traveled_m) / ST_Length(p.shape::geography) "
+        "FROM pattern p JOIN pattern_stop s ON s.pattern_id = p.id GROUP BY p.id",
+    )
+    assert len(ratios) == 9
+    for pattern_id, ratio in ratios:
+        assert ratio == pytest.approx(1, abs=0.1), pattern_id
 
 
 async def test_reloads_only_when_the_hash_changes(

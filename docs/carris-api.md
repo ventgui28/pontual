@@ -56,7 +56,10 @@ O GTFS e a API em tempo real usam prefixos; `/lines`, `/routes` e `/patterns` n�
 - Só cerca de metade dos `stop_id` dos veículos existe em `stops.stop_id`. Os restantes são IDs
   antigos (ex.: `030545` corresponde a `330545`). Também aparece `UNAVAILABLE_STOP_ID`.
 - O GTFS contém mais do que um plano ao mesmo tempo (`plans.txt`), com validades diferentes.
-- `shape_dist_traveled` (GTFS) e `distance` (`/patterns`) estão em **quilómetros**.
+- `shape_dist_traveled` (GTFS) **não tem uma unidade única**: depende do plano. No GTFS carregado em
+  2026-12-20, `[0YAF4][LA77N]`, `[4MRT5][A2L1N]` e `[S3LWY][YA15B]` publicam em quilómetros e
+  `[8DFZ3][BNA17]` em metros. O feed não declara a unidade, por isso é inferida no carregamento (ver
+  o ADR 0007). O `distance` de `/patterns`, que não usamos, foi observado em quilómetros.
 - Há horários até `30:45:00` (dia de serviço depois da meia-noite).
 
 ## Limites, termos e licença

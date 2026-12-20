@@ -29,6 +29,9 @@ TABLES = (
 )
 # Serialises concurrent loads (the daily job and `make gtfs`).
 _LOCK_KEY = 7_417_001
+# Published distance divided by the shape length in metres: about 0.001 for kilometres and 1 for
+# metres. This is the geometric mean of the two.
+_KILOMETRES_BELOW = 0.001**0.5
 
 
 @dataclass(frozen=True)
@@ -99,7 +102,7 @@ async def _fill(connection: asyncpg.Connection, archive: zipfile.ZipFile) -> int
         CREATE TEMP TABLE raw_pattern (
             id text PRIMARY KEY, line_id text, direction smallint, headsign text) ON COMMIT DROP;
         CREATE TEMP TABLE raw_stop_time (
-            trip_id text, seq int, stop_id text, arrival int, dist_m real) ON COMMIT DROP;
+            trip_id text, seq int, stop_id text, arrival int, dist real) ON COMMIT DROP;
         """
     )
 
@@ -135,7 +138,7 @@ async def _fill(connection: asyncpg.Connection, archive: zipfile.ZipFile) -> int
     await _copy(
         connection,
         "raw_stop_time",
-        ("trip_id", "seq", "stop_id", "arrival", "dist_m"),
+        ("trip_id", "seq", "stop_id", "arrival", "dist"),
         _stop_time_records(archive),
     )
     await connection.execute(
@@ -144,7 +147,8 @@ async def _fill(connection: asyncpg.Connection, archive: zipfile.ZipFile) -> int
         SELECT trip_id, seq, stop_id, arrival FROM raw_stop_time
         """
     )
-    # The stops of a pattern are those of its longest trip.
+    # The stops of a pattern are those of its longest trip. The unit of their distances differs
+    # between agencies and is not declared, so it is inferred for each pattern from its shape.
     await connection.execute(
         f"""
         WITH longest AS (
@@ -153,11 +157,21 @@ async def _fill(connection: asyncpg.Connection, archive: zipfile.ZipFile) -> int
             JOIN (SELECT trip_id, count(*) AS n FROM raw_stop_time GROUP BY trip_id) c
               ON c.trip_id = t.id
             ORDER BY t.pattern_id, c.n DESC, t.id
+        ),
+        unit AS (
+            SELECT l.pattern_id, l.trip_id,
+                   CASE WHEN max(r.dist) < $1 * ST_Length(p.shape::geography)
+                        THEN 1000 ELSE 1 END AS metres
+            FROM longest l
+            JOIN raw_stop_time r ON r.trip_id = l.trip_id
+            LEFT JOIN {STAGING}.pattern p ON p.id = l.pattern_id
+            GROUP BY l.pattern_id, l.trip_id, p.shape
         )
         INSERT INTO {STAGING}.pattern_stop (pattern_id, sequence, stop_id, dist_traveled_m)
-        SELECT l.pattern_id, r.seq, r.stop_id, r.dist_m
-        FROM longest l JOIN raw_stop_time r ON r.trip_id = l.trip_id
-        """
+        SELECT u.pattern_id, r.seq, r.stop_id, r.dist * u.metres
+        FROM unit u JOIN raw_stop_time r ON r.trip_id = u.trip_id
+        """,
+        _KILOMETRES_BELOW,
     )
 
     await _copy(
@@ -182,7 +196,7 @@ def _stop_time_records(archive: zipfile.ZipFile) -> Iterator[tuple[object, ...]]
             int(row["stop_sequence"]),
             row["stop_id"],
             gtfs.seconds(row["arrival_time"] or row.get("departure_time", "")),
-            gtfs.metres(row.get("shape_dist_traveled", "")),
+            gtfs.distance(row.get("shape_dist_traveled", "")),
         )
 
 
