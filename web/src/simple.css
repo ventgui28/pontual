@@ -396,3 +396,12 @@ header .system {
 .scope button {
   min-height: 2.75rem;
 }
+
+.offline {
+  margin: 0;
+  padding: 0.6rem 1rem;
+  border-bottom: 2px solid var(--late);
+  background: var(--surface);
+  font-weight: 600;
+  text-align: center;
+}

@@ -444,3 +444,19 @@ describe('official estimates, alerts and when to leave', () => {
     expect(screen.queryByRole('button', { name: 'autocarro v1' })).not.toBeInTheDocument();
   });
 });
+
+describe('installable app', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('warns that what is on screen may be old when there is no network', async () => {
+    stubApi(api);
+    vi.stubGlobal('navigator', { onLine: false });
+
+    renderAt('/mais');
+
+    expect(await screen.findByText(/Estás sem ligação à internet/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Instalar no telemóvel' })).toBeInTheDocument();
+  });
+});

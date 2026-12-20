@@ -44,6 +44,17 @@ export function MorePage() {
           </li>
         ))}
       </ul>
+      <section className="panel">
+        <h2>Instalar no telemóvel</h2>
+        <p>
+          <strong>Android (Chrome):</strong> abre o menu ⋮ e escolhe “Instalar aplicação” ou
+          “Adicionar ao ecrã principal”.
+        </p>
+        <p>
+          <strong>iPhone (Safari):</strong> carrega em Partilhar e depois em “Adicionar ao ecrã
+          principal”.
+        </p>
+      </section>
     </div>
   );
 }

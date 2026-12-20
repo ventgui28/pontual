@@ -1,5 +1,6 @@
 import { NavLink, Outlet, useLocation } from 'react-router';
 
+import { useOnline } from '../hooks/useOnline';
 import { useStatus } from '../hooks/queries';
 import { setTheme, useTheme } from '../lib/theme';
 import { Attribution } from './Attribution';
@@ -77,6 +78,7 @@ function Logo() {
 export function Layout() {
   const dark = useTheme() === 'dark';
   const { pathname } = useLocation();
+  const online = useOnline();
   // These pages use the whole window and place the attribution themselves.
   const wide = /^\/(mapa|linhas|paragens|sobre|estatisticas)/.test(pathname);
   return (
@@ -113,6 +115,11 @@ export function Layout() {
         </button>
         <SystemStatus />
       </header>
+      {!online && (
+        <p className="offline" role="status">
+          Estás sem ligação à internet. Os tempos no ecrã podem estar desatualizados.
+        </p>
+      )}
       <main id="conteudo" tabIndex={-1} className={wide ? 'wide' : undefined}>
         <Outlet />
       </main>

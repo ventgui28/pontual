@@ -75,7 +75,7 @@ O Pontual passa a ser, em primeiro lugar, uma aplicação para as deslocações 
 | --- | --- |
 | A | Navegação, Início, favoritos locais, linhas e paragens simplificadas |
 | B | Estimativas oficiais de chegada, avisos de serviço, mapa, “quando devo sair” |
-| C | PWA e publicação |
+| C | PWA (instalável, abre sem rede, nunca guarda tempos) e publicação |
 | D | Cálculo de atrasos, Estatísticas, alternativas em caso de atraso |
 | E | Rotinas com Web Push e previsão Pontual |
 
