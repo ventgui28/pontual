@@ -49,9 +49,7 @@ function point(lon: number, lat: number, properties: GeoJsonProperties): Feature
 }
 
 const PIN_COLORS = {
-  ok: '#22a447',
-  late: '#ee8a00',
-  'very-late': '#e03131',
+  plain: '#12233f',
   selected: '#ffd233',
 };
 type Pin = keyof typeof PIN_COLORS;
@@ -183,7 +181,7 @@ function addLayers(map: MapLibreMap, theme: Theme) {
     type: 'symbol',
     source: 'vehicles',
     filter: ['!', ['has', 'point_count']],
-    layout: { ...pin, 'icon-image': ['concat', 'bus-', ['coalesce', ['get', 'status'], 'ok']] },
+    layout: { ...pin, 'icon-image': 'bus-plain' },
   });
   // The bus whose details are open, drawn on top in yellow.
   map.addLayer({

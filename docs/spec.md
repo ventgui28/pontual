@@ -61,6 +61,24 @@ O projeto entrega-se em três níveis: um MVP que já vale a pena mostrar, uma v
 - Contas de utilizador com password (os alertas usam subscrições anónimas de Web Push).
 - App nativa Android/iOS.
 
+## Direção do produto (revisão de 20 dez 2026)
+
+O Pontual passa a ser, em primeiro lugar, uma aplicação para as deslocações diárias: pensada para telemóvel, sem contas, com o tempo até ao próximo autocarro como informação principal. A pontualidade passa para uma secção secundária. Onde esta secção e as restantes divergirem, vale esta.
+
+**Navegação.** Início, Mapa, Linhas, Paragens, Favoritos, Estatísticas e Sobre. No telemóvel, barra inferior com Início, Mapa, Pesquisa, Favoritos e Mais.
+
+**Fiabilidade.** Nunca se mostram números inventados. Sem atrasos calculados, a app mostra o horário previsto e diz que ainda não há dados suficientes. Acessibilidade sem fonte fiável aparece como “Sem informação”.
+
+**Fases desta revisão**
+
+| Fase | Conteúdo |
+| --- | --- |
+| A | Navegação, Início, favoritos locais, linhas e paragens simplificadas |
+| B | Estimativas oficiais de chegada, avisos de serviço, mapa, “quando devo sair” |
+| C | PWA e publicação |
+| D | Cálculo de atrasos, Estatísticas, alternativas em caso de atraso |
+| E | Rotinas com Web Push e previsão Pontual |
+
 ## Fontes de dados
 
 Todos os dados vêm da API pública da Carris Metropolitana, versão 2, que não pede chave de acesso. A versão 1 vai ser descontinuada e não deve ser usada.

@@ -1,23 +1,30 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState } from 'react';
-import { BrowserRouter, Route, Routes } from 'react-router';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 
 import { ApiError } from './api/client';
 import { Layout } from './components/Layout';
 import { AboutPage } from './pages/AboutPage';
 import { LinesPage } from './pages/LinesPage';
+import { FavouritesPage } from './pages/FavouritesPage';
+import { HomePage } from './pages/HomePage';
 import { MapPage } from './pages/MapPage';
 import { NotFoundPage } from './pages/NotFoundPage';
-import { RankingsPage } from './pages/RankingsPage';
+import { MorePage, SearchPage, StatisticsPage } from './pages/SimplePages';
 import { StopsPage } from './pages/StopsPage';
 
 export function AppRoutes() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route index element={<MapPage />} />
+        <Route index element={<HomePage />} />
+        <Route path="mapa" element={<MapPage />} />
+        <Route path="favoritos" element={<FavouritesPage />} />
+        <Route path="pesquisa" element={<SearchPage />} />
+        <Route path="mais" element={<MorePage />} />
+        <Route path="estatisticas" element={<StatisticsPage />} />
         <Route path="linhas" element={<LinesPage />} />
-        <Route path="rankings" element={<RankingsPage />} />
+        <Route path="rankings" element={<Navigate to="/estatisticas" replace />} />
         <Route path="linhas/:lineId" element={<LinesPage />} />
         <Route path="paragens" element={<StopsPage />} />
         <Route path="paragens/:stopId" element={<StopsPage />} />

@@ -12,15 +12,14 @@ import { QueryState } from '../QueryState';
 import { SelectedVehicle } from '../SelectedVehicle';
 import { StaleNotice } from '../StaleNotice';
 import { VehicleTable } from '../VehicleTable';
-import { Forecast, History, Overview } from './Panels';
+import { Departures, Punctuality } from './Panels';
 import { Stops } from './Stops';
 
 const TABS = [
-  { id: 'overview', label: 'Visão geral', icon: 'chart' },
+  { id: 'departures', label: 'Partidas', icon: 'clock' },
   { id: 'route', label: 'Percurso', icon: 'map' },
   { id: 'stops', label: 'Paragens', icon: 'pin' },
-  { id: 'history', label: 'Histórico', icon: 'clock' },
-  { id: 'forecast', label: 'Previsão', icon: 'trend' },
+  { id: 'punctuality', label: 'Pontualidade', icon: 'chart' },
 ] as const satisfies readonly { id: string; label: string; icon: IconName }[];
 
 type Tab = (typeof TABS)[number]['id'];
@@ -63,7 +62,7 @@ function Route({ line }: { line: Detail }) {
 }
 
 export function LineDetail({ line }: { line: Detail }) {
-  const [tab, setTab] = useState<Tab>('overview');
+  const [tab, setTab] = useState<Tab>('departures');
   const [index, setIndex] = useState(0);
   const pattern: Pattern | undefined = line.patterns[index] ?? line.patterns[0];
   const [from, to] = direction(line, pattern?.headsign ?? null);
@@ -80,7 +79,7 @@ export function LineDetail({ line }: { line: Detail }) {
           {from !== '' && <Icon name="arrow" />}
           <span>{to}</span>
         </h2>
-        <Actions storageKey="pontual-favourite-lines" id={line.id} />
+        <Actions type="line" id={line.id} />
       </div>
       <div className="tabs" role="tablist" aria-label="Informação da linha">
         {TABS.map((item) => (
@@ -99,11 +98,10 @@ export function LineDetail({ line }: { line: Detail }) {
         ))}
       </div>
       <div className="tab-body" role="tabpanel">
-        {tab === 'overview' && <Overview line={line} pattern={pattern} onSwap={swap} />}
+        {tab === 'departures' && <Departures line={line} pattern={pattern} onSwap={swap} />}
         {tab === 'route' && <Route line={line} />}
         {tab === 'stops' && <Stops line={line} />}
-        {tab === 'history' && <History lineId={line.id} />}
-        {tab === 'forecast' && <Forecast />}
+        {tab === 'punctuality' && <Punctuality />}
       </div>
     </>
   );

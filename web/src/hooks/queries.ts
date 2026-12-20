@@ -54,6 +54,16 @@ export function useStop(stopId: string) {
   });
 }
 
+/** Stops inside "minLon,minLat,maxLon,maxLat"; nothing is asked while there is no box. */
+export function useStopsIn(bbox: string | null) {
+  return useQuery({
+    queryKey: ['stops-in', bbox],
+    queryFn: ({ signal }) => getJson<Stop[]>(`/stops?bbox=${bbox ?? ''}&limit=100`, signal),
+    enabled: bbox !== null,
+    staleTime: STATIC_STALE_MS,
+  });
+}
+
 export function useStopSearch(q: string) {
   return useQuery({
     queryKey: ['stops', q],

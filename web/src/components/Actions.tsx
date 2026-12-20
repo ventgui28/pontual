@@ -1,32 +1,13 @@
 import { useState } from 'react';
 
+import { type Favourite, toggleFavourite, useFavourites } from '../lib/favourites';
 import { Icon } from './Icon';
 
-// Storage can be blocked: favourites then just do not stick.
-function read(key: string): string[] {
-  try {
-    const value: unknown = JSON.parse(window.localStorage.getItem(key) ?? '[]');
-    return Array.isArray(value) ? value.filter((id) => typeof id === 'string') : [];
-  } catch {
-    return [];
-  }
-}
-
 /** "Favoritar" and "Partilhar", for a line or a stop. */
-export function Actions({ storageKey, id }: { storageKey: string; id: string }) {
-  const [saved, setSaved] = useState(() => read(storageKey));
+export function Actions({ type, id }: { type: Favourite['type']; id: string }) {
+  const favourite = useFavourites().some((item) => item.type === type && item.id === id);
   const [shared, setShared] = useState('');
-  const favourite = saved.includes(id);
 
-  const toggle = () => {
-    const next = favourite ? saved.filter((other) => other !== id) : [...saved, id];
-    setSaved(next);
-    try {
-      window.localStorage.setItem(storageKey, JSON.stringify(next));
-    } catch {
-      // Kept for this visit only.
-    }
-  };
   const share = async () => {
     try {
       await navigator.clipboard.writeText(window.location.href);
@@ -39,7 +20,13 @@ export function Actions({ storageKey, id }: { storageKey: string; id: string }) 
   return (
     <div className="line-actions">
       <span role="status">{shared}</span>
-      <button type="button" aria-pressed={favourite} onClick={toggle}>
+      <button
+        type="button"
+        aria-pressed={favourite}
+        onClick={() => {
+          toggleFavourite(type, id);
+        }}
+      >
         <Icon name="star" />
         Favoritar
       </button>

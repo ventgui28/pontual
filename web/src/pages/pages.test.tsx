@@ -53,7 +53,7 @@ const api = {
 describe('map page', () => {
   it('lists the vehicles as an alternative to the map', async () => {
     stubApi(api);
-    renderAt('/');
+    renderAt('/mapa');
     fireEvent.click(screen.getByRole('button', { name: 'Lista' }));
 
     const table = await screen.findByRole('table', { name: 'Autocarros em circulação (1)' });
@@ -65,7 +65,7 @@ describe('map page', () => {
 
   it('filters by a line found in the search box', async () => {
     const fetch = stubApi(api);
-    renderAt('/');
+    renderAt('/mapa');
     await screen.findByRole('button', { name: 'autocarro v1' });
 
     fireEvent.change(screen.getByLabelText('Procurar linha ou paragem'), {
@@ -83,7 +83,7 @@ describe('map page', () => {
 
   it('finds stops in the search box and clears it with Escape', async () => {
     stubApi(api);
-    renderAt('/');
+    renderAt('/mapa');
     const box = screen.getByLabelText('Procurar linha ou paragem');
 
     fireEvent.change(box, { target: { value: 'escola' } });
@@ -101,7 +101,7 @@ describe('map page', () => {
 
   it('describes the selected vehicle in the side panel', async () => {
     stubApi(api);
-    renderAt('/');
+    renderAt('/mapa');
 
     const detail = await screen.findByRole('region', { name: 'Autocarro selecionado' });
 
@@ -112,7 +112,7 @@ describe('map page', () => {
       'href',
       '/linhas/4600',
     );
-    expect(screen.getByText('Atrasos e estatísticas ilustrativos')).toBeInTheDocument();
+    expect(detail).toHaveTextContent('Ainda não calculado');
   });
 
   it.each([
@@ -121,7 +121,7 @@ describe('map page', () => {
   ])('warns about old or missing data', async (body, message) => {
     stubApi({ ...api, '/vehicles': body });
 
-    renderAt('/');
+    renderAt('/mapa');
 
     expect(await screen.findByText(message)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Lista' }));
@@ -131,7 +131,7 @@ describe('map page', () => {
   it('says when the server cannot be reached', async () => {
     stubApi({});
 
-    renderAt('/');
+    renderAt('/mapa');
     fireEvent.click(screen.getByRole('button', { name: 'Lista' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Não existe.');
@@ -147,7 +147,7 @@ describe('map page', () => {
       speed_kmh: null,
     }));
     stubApi({ ...api, '/vehicles': vehicles(many) });
-    renderAt('/');
+    renderAt('/mapa');
     fireEvent.click(screen.getByRole('button', { name: 'Lista' }));
     const more = await screen.findByRole('button', { name: 'Mostrar mais autocarros' });
     expect(screen.getAllByRole('row')).toHaveLength(51);
@@ -163,7 +163,7 @@ describe('lines page', () => {
     fireEvent.click(screen.getByRole('tab', { name }));
   };
 
-  it('opens the first line, with its real timetable and marked sample figures', async () => {
+  it('opens the first line on its real timetable', async () => {
     stubApi(api);
 
     renderAt('/linhas');
@@ -173,7 +173,8 @@ describe('lines page', () => {
     ).toBeInTheDocument();
     expect(await screen.findByText('19:05')).toBeInTheDocument();
     expect(screen.getByText('25 min', { selector: '.when' })).toBeInTheDocument();
-    expect(screen.getByText(/Dados ilustrativos/)).toBeInTheDocument();
+    expect(await screen.findByText('1 autocarro em circulação agora')).toBeInTheDocument();
+    expect(screen.queryByText(/%/)).not.toBeInTheDocument();
   });
 
   it('searches the list of lines', async () => {
@@ -221,7 +222,8 @@ describe('lines page', () => {
     fireEvent.click(star);
 
     expect(star).toHaveAttribute('aria-pressed', 'true');
-    expect(window.localStorage.getItem('pontual-favourite-lines')).toBe('["4600"]');
+    expect(window.localStorage.getItem('pontual-favourites')).toBe('[{"type":"line","id":"4600"}]');
+    window.localStorage.clear();
   });
 
   it('explains an unknown line', async () => {
@@ -240,10 +242,10 @@ describe('stops page', () => {
     renderAt('/paragens');
 
     expect(await screen.findByRole('heading', { level: 2, name: 'Escola' })).toBeInTheDocument();
-    expect(await screen.findByText('19:05')).toBeInTheDocument();
-    expect(screen.getByText('≈ 25 min')).toBeInTheDocument();
-    expect(screen.getAllByText('Sem informação')).toHaveLength(2);
-    expect(screen.getByText(/Dados ilustrativos/)).toBeInTheDocument();
+    expect(await screen.findByText(/Previsto às 19:05/)).toBeInTheDocument();
+    expect(screen.getByText('25 min', { selector: '.wait' })).toBeInTheDocument();
+    expect(screen.getByText('Sem informação')).toBeInTheDocument();
+    expect(screen.queryByText(/%/)).not.toBeInTheDocument();
   });
 
   it('says when nothing matches', async () => {
@@ -264,17 +266,15 @@ describe('stops page', () => {
   });
 });
 
-describe('rankings and about pages', () => {
-  it('ranks lines, switches to stops and says the figures are samples', async () => {
+describe('statistics and about pages', () => {
+  it('draws no conclusions without data', () => {
     stubApi(api);
-    renderAt('/rankings');
-    expect(await screen.findByRole('link', { name: '4600' })).toBeInTheDocument();
-    expect(screen.getByText(/Valores ilustrativos/)).toBeInTheDocument();
+    renderAt('/estatisticas');
 
-    fireEvent.click(screen.getByRole('radio', { name: 'Paragens (pontualidade)' }));
-
-    expect(screen.queryByRole('link', { name: '4600' })).not.toBeInTheDocument();
-    expect(await screen.findAllByRole('link', { name: 'Escola' })).toHaveLength(2);
+    expect(
+      screen.getByRole('heading', { name: 'Ainda sem dados suficientes' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/%/)).not.toBeInTheDocument();
   });
 
   it('does not invent availability figures', () => {
@@ -285,5 +285,72 @@ describe('rankings and about pages', () => {
       screen.getByText(/só serão medidas quando o site estiver publicado/),
     ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'CC BY 4.0' })).toBeInTheDocument();
+  });
+});
+
+describe('home and favourites pages', () => {
+  const near = '/stops?bbox=-8.968,38.744,-8.952,38.756&limit=100';
+
+  const locate = (answer: 'found' | 'refused') => {
+    vi.stubGlobal('navigator', {
+      geolocation: {
+        getCurrentPosition: (found: PositionCallback, refused: PositionErrorCallback) => {
+          if (answer === 'found') {
+            found({ coords: { latitude: 38.75, longitude: -8.96 } } as GeolocationPosition);
+          } else {
+            refused({} as GeolocationPositionError);
+          }
+        },
+      },
+    });
+  };
+
+  afterEach(() => {
+    window.localStorage.clear();
+  });
+
+  it('shows the next buses near the person, only after being asked', async () => {
+    locate('found');
+    const fetch = stubApi({ ...api, [near]: [stopDetail] });
+    renderAt('/');
+    expect(fetch).not.toHaveBeenCalledWith(`/api/v1${near}`, expect.anything());
+
+    fireEvent.click(screen.getByRole('button', { name: 'Usar a minha localização' }));
+
+    expect(await screen.findByRole('link', { name: 'Escola' })).toBeInTheDocument();
+    expect(await screen.findByText('25 min')).toBeInTheDocument();
+    expect(screen.getByText('a cerca de 10 m')).toBeInTheDocument();
+  });
+
+  it('says so when the location is refused', () => {
+    locate('refused');
+    stubApi(api);
+    renderAt('/');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Usar a minha localização' }));
+
+    expect(screen.getByText(/Não foi possível obter a tua localização/)).toBeInTheDocument();
+  });
+
+  it('names, reorders and removes favourites, keeping what was saved before', async () => {
+    window.localStorage.setItem('pontual-favourite-stops', '["310009"]');
+    window.localStorage.setItem('pontual-favourite-lines', '["4600"]');
+    stubApi(api);
+    renderAt('/favoritos');
+    expect(await screen.findByRole('link', { name: 'Escola' })).toBeInTheDocument();
+
+    fireEvent.change(screen.getAllByLabelText('Nome')[0] as HTMLElement, {
+      target: { value: 'Casa' },
+    });
+    expect(screen.getByRole('link', { name: 'Casa' })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Descer Casa' }));
+    expect(JSON.parse(window.localStorage.getItem('pontual-favourites') ?? '')).toEqual([
+      { type: 'line', id: '4600' },
+      { type: 'stop', id: '310009', name: 'Casa' },
+    ]);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Remover Casa' }));
+    expect(screen.queryByRole('link', { name: 'Casa' })).not.toBeInTheDocument();
   });
 });

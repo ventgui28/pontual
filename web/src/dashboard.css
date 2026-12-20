@@ -172,7 +172,7 @@ main.wide {
   grid-template-columns: minmax(20rem, 25.2rem) minmax(0, 1fr);
   gap: 0.9rem;
   height: calc(100dvh - var(--header));
-  min-height: 52rem;
+  min-height: 36rem;
   padding: 0.9rem 0.6rem 1.4rem;
 }
 
@@ -346,8 +346,7 @@ main.wide {
   --tone: var(--very-late);
 }
 
-.delay,
-.delay-row {
+.delay {
   background: color-mix(in srgb, var(--tone) 14%, var(--surface));
   color: color-mix(in srgb, var(--tone) 70%, var(--ink));
 }
@@ -391,12 +390,6 @@ main.wide {
   border-bottom: 1px solid var(--line);
 }
 
-.detail dl .delay-row {
-  border: 0;
-  border-radius: 0.35rem;
-  font-weight: 700;
-}
-
 .detail dd {
   margin: 0;
   overflow: hidden;
@@ -421,7 +414,7 @@ main.wide {
 
 .board {
   display: grid;
-  grid-template-rows: auto minmax(20rem, 1fr) 12.25rem;
+  grid-template-rows: auto minmax(20rem, 1fr);
   gap: 0.9rem;
   min-width: 0;
   min-height: 0;
@@ -569,13 +562,6 @@ main.wide {
   box-shadow: var(--shadow);
 }
 
-.stats {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(8rem, 1fr)) minmax(16rem, 3fr) minmax(15rem, 2.5fr);
-  gap: 0.75rem;
-  min-height: 0;
-}
-
 .panel {
   min-width: 0;
   padding: 0.75rem 1rem;
@@ -599,143 +585,6 @@ main.wide {
   color: var(--late);
   width: 1.5rem;
   height: 1.5rem;
-}
-
-.stat > .icon {
-  width: 2rem;
-  height: 2rem;
-  margin-bottom: 0.6rem;
-  color: var(--late);
-}
-
-.stat-value {
-  margin: 0.4rem 0;
-  font-size: 2.1rem;
-  font-weight: 800;
-  line-height: 1.1;
-  white-space: nowrap;
-}
-
-.stat-trend,
-.stat-note {
-  display: inline-block;
-  margin: 0;
-  font-size: 0.8rem;
-  color: var(--muted);
-}
-
-.stat-trend {
-  padding: 0.2rem 0.45rem;
-  border-radius: 0.35rem;
-  background: color-mix(in srgb, var(--ok) 14%, var(--surface));
-  color: color-mix(in srgb, var(--ok) 70%, var(--ink));
-  font-weight: 700;
-}
-
-.chart {
-  display: flex;
-  flex-direction: column;
-}
-
-.plot {
-  display: flex;
-  flex: 1;
-  gap: 0.5rem;
-  min-height: 0;
-  padding-top: 0.75rem;
-  font-size: 0.68rem;
-}
-
-.y-axis {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding-bottom: 0.9rem;
-  white-space: nowrap;
-}
-
-.plot ol {
-  display: flex;
-  flex: 1;
-  gap: 0.25rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.plot li {
-  position: relative;
-  flex: 1;
-  min-width: 0;
-  margin-bottom: 1rem;
-}
-
-.bar {
-  position: absolute;
-  bottom: 0;
-  left: 10%;
-  width: 80%;
-  border-radius: 2px 2px 0 0;
-  background: var(--accent);
-}
-
-.hour {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  width: 100%;
-  text-align: center;
-}
-
-.top {
-  overflow: hidden;
-}
-
-.ranking {
-  margin: 0.4rem 0 0;
-  padding: 0;
-  list-style: none;
-  font-size: 0.82rem;
-}
-
-.ranking li {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  min-height: 1.55rem;
-}
-
-.place {
-  width: 1.25rem;
-  font-weight: 700;
-}
-
-.meter {
-  flex: 1;
-  height: 0.65rem;
-  border-radius: 99rem;
-  background: var(--tint);
-}
-
-.meter span {
-  display: block;
-  height: 100%;
-  border-radius: 99rem;
-  background: var(--ok);
-}
-
-.meter span.fair {
-  background: var(--accent);
-}
-
-.share {
-  width: 3rem;
-  text-align: right;
-}
-
-/* The dashboard card shows the podium and the last of the ten. */
-.top .ranking li:nth-child(n + 4):nth-child(-n + 9) {
-  display: none;
 }
 
 .line-grid {
@@ -786,19 +635,9 @@ main.wide {
     max-height: 60rem;
   }
 
-  .stats {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
   .board {
     grid-template-rows: auto 34rem auto;
     align-content: start;
-  }
-
-  .chart,
-  .top {
-    grid-column: 1 / -1;
-    min-height: 13rem;
   }
 }
 
@@ -863,26 +702,4 @@ main.wide {
 
 .detail dt {
   white-space: nowrap;
-}
-
-.stat {
-  padding-inline: 0.75rem;
-}
-
-.stat h2 {
-  gap: 0.3rem;
-  font-size: 0.82rem;
-}
-
-.stat h2 small {
-  font-size: 0.78rem;
-}
-
-.stat-value {
-  font-size: 1.9rem;
-}
-
-.stat-trend,
-.stat-note {
-  font-size: 0.72rem;
 }

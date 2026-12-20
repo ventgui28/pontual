@@ -11,12 +11,14 @@ afterEach(() => {
 });
 
 describe('App', () => {
-  it('shows the map page and the data attribution', () => {
+  it('opens on the home page, with the data attribution', () => {
     stubApi({});
 
     render(<App />);
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Mapa ao vivo' })).toBeVisible();
+    expect(
+      screen.getByRole('heading', { level: 1, name: /^(Bom dia|Boa tarde|Boa noite)!$/ }),
+    ).toBeVisible();
     expect(screen.getByRole('link', { name: 'CC BY 4.0' })).toBeInTheDocument();
   });
 
@@ -33,7 +35,10 @@ describe('App', () => {
   it.each([
     ['/sobre', 'Sobre o Pontual'],
     ['/linhas', 'Linhas'],
-    ['/rankings', 'Rankings'],
+    ['/rankings', 'Estatísticas'],
+    ['/favoritos', 'Favoritos'],
+    ['/pesquisa', 'Pesquisa'],
+    ['/mais', 'Mais'],
     ['/nada', 'Página não encontrada'],
   ])('routes %s', (path, heading) => {
     renderAt(path);

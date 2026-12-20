@@ -99,8 +99,8 @@ export function AboutPage() {
           paragem mais imprevisível da minha zona?”.
         </p>
         <p className="soon">
-          Em construção: os atrasos, estatísticas e previsões mostrados no site são ilustrativos.
-          Este projeto não tem ligação à Carris Metropolitana nem à TML.
+          Em construção: os atrasos, as estatísticas e as previsões ainda não são calculados. Este
+          projeto não tem ligação à Carris Metropolitana nem à TML.
         </p>
       </div>
       <img

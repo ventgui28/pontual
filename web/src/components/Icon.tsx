@@ -15,6 +15,8 @@ const PATHS = {
   refresh: 'M20 7v5h-5M4 17v-5h5M6 9a7 7 0 0 1 12-1l2 4M4 12l2 4a7 7 0 0 0 12-1',
   trophy: 'M7 4h10v5a5 5 0 0 1-10 0V4ZM7 6H4a3 3 0 0 0 3 5m10-5h3a3 3 0 0 1-3 5m-5 3v4m-4 2h8',
   chevron: 'm9 5 7 7-7 7',
+  home: 'M3 11 12 4l9 7M6 10v10h4v-6h4v6h4V10',
+  more: 'M5 12h.01M12 12h.01M19 12h.01',
   arrow: 'M4 12h16m-6-6 6 6-6 6',
   filter: 'M3 5h18l-7 8v6l-4 2v-8L3 5Z',
   layers: 'm12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5',

@@ -1,10 +1,10 @@
-/* Lines page: the list on the left, the chosen line on the right. */
+/* Lines and stops: the list on the left, the chosen one on the right. */
 .lines-page {
   display: grid;
-  grid-template-columns: minmax(20rem, 29.6rem) minmax(0, 1fr);
-  gap: 0.8rem;
-  min-height: calc(100dvh - var(--header));
-  padding: 1.1rem 0.75rem 0.75rem;
+  grid-template-columns: minmax(18rem, 26rem) minmax(0, 1fr);
+  align-content: start;
+  gap: 1rem;
+  padding: 1.1rem 0.75rem;
 }
 
 .lines-side {
@@ -19,13 +19,13 @@
   align-items: center;
   gap: 0.75rem;
   margin: 0;
-  font-size: 2.3rem;
+  font-size: 2rem;
   letter-spacing: -0.02em;
 }
 
 .lines-side h1 .icon {
-  width: 2.2rem;
-  height: 2.2rem;
+  width: 2rem;
+  height: 2rem;
 }
 
 .lines-side > p {
@@ -40,9 +40,8 @@
 
 .line-panel {
   display: flex;
-  flex: 1;
   flex-direction: column;
-  gap: 1rem;
+  gap: 0.75rem;
   padding: 0.9rem 0.75rem;
 }
 
@@ -52,32 +51,214 @@
   box-shadow: none;
 }
 
-.orders {
+.lines-main,
+.stop-main,
+.stop-side {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
 }
 
-.orders button {
+.line-head {
   display: flex;
-  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.line-head h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+  font-size: 1.6rem;
+}
+
+.line-head h2 .tag {
+  padding: 0.35rem 1rem;
+  border-radius: 0.5rem;
+}
+
+.line-head h2 .icon {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.line-head p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.line-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.line-actions button {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 600;
+}
+
+.line-actions button[aria-pressed='true'] .icon {
+  fill: var(--accent);
+  stroke: var(--late);
+}
+
+.line-actions [role='status'] {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.tabs {
+  display: flex;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.tabs button {
+  display: flex;
+  flex: 1 0 auto;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  padding: 0 0.6rem;
-  font-size: 0.85rem;
+  min-height: 3rem;
+  border: 0;
+  background: none;
   font-weight: 600;
-  white-space: nowrap;
 }
 
-.orders button[aria-pressed='true'],
-.pager button[aria-current='page'],
-.tabs button[aria-selected='true'] {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-ink);
+.overview {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 1rem;
 }
 
+.service {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--muted);
+}
+
+.service strong {
+  color: var(--ink);
+}
+
+.lines-main h3,
+.stops-page h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 0.5rem;
+  font-size: 1.05rem;
+}
+
+.lines-main h3 small,
+.stops-page h3 small {
+  font-weight: 500;
+}
+
+.lines-main h3 .icon,
+.stops-page h3 .icon {
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--late);
+}
+
+.route .map {
+  height: 30rem;
+}
+
+/* Stops page: list, next buses, and lines with map. */
+.stops-page {
+  grid-template-columns: minmax(18rem, 24rem) minmax(0, 1fr) minmax(18rem, 24rem);
+}
+
+.stop-name {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.stop-name strong,
+.stop-name small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stop-name small {
+  color: var(--muted);
+}
+
+.stop-main h2 .icon {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+
+.stop-map {
+  height: 16rem;
+  padding: 0;
+  overflow: hidden;
+}
+
+.stop-map .map {
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+}
+
+.serving .line-rows a {
+  min-height: 2.75rem;
+  font-size: 0.85rem;
+}
+
+@media (max-width: 62rem) {
+  .lines-page,
+  .stops-page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* A chosen line or stop comes first; with nothing chosen, the search does. */
+  .lines-page:not(.picked) .lines-main,
+  .stops-page:not(.picked) .stop-main,
+  .stops-page:not(.picked) .stop-side {
+    order: 1;
+  }
+
+  .picked .lines-side {
+    order: 1;
+  }
+}
+
+@media (min-width: 62.01rem) and (max-width: 90rem) {
+  .lines-page {
+    grid-template-columns: minmax(16rem, 20rem) minmax(0, 1fr);
+  }
+
+  .stops-page .lines-side {
+    grid-row: 1 / span 2;
+  }
+
+  .stops-page .stop-main,
+  .stops-page .stop-side {
+    grid-column: 2;
+  }
+}
+
+@media (max-width: 40rem) {
+  .overview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .line-rows {
   flex: 1;
   margin: 0;
@@ -128,212 +309,6 @@
 .pager button:disabled {
   opacity: 0.4;
   cursor: default;
-}
-
-.lines-main {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  min-width: 0;
-}
-
-.line-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  min-height: 3.75rem;
-}
-
-.line-head h2 {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1rem;
-  margin: 0;
-  font-size: 1.85rem;
-}
-
-.line-head h2 .tag {
-  padding: 0.35rem 1.1rem;
-  border-radius: 0.5rem;
-}
-
-.line-head h2 .icon {
-  width: 2rem;
-  height: 2rem;
-}
-
-.line-actions {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-}
-
-.line-actions button {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  font-weight: 600;
-}
-
-.line-actions button[aria-pressed='true'] .icon {
-  fill: var(--accent);
-  stroke: var(--late);
-}
-
-.line-actions [role='status'] {
-  color: var(--muted);
-  font-size: 0.85rem;
-}
-
-.tabs {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(max-content, 1fr));
-  overflow-x: auto;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-}
-
-.tabs button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.75rem;
-  min-height: 3.2rem;
-  border: 0;
-  background: none;
-  font-weight: 600;
-}
-
-.tab-body {
-  flex: 1;
-}
-
-.overview {
-  display: grid;
-  grid-template-columns: repeat(24, minmax(0, 1fr));
-  grid-template-rows: 12.3rem 12.9rem minmax(15.2rem, auto);
-  gap: 1rem;
-}
-
-.overview .kpi {
-  grid-column: span 5;
-  text-align: center;
-}
-
-.overview .punctuality {
-  display: grid;
-  grid-column: span 9;
-  grid-template-columns: auto 1fr;
-  align-content: start;
-  align-items: center;
-  column-gap: 1.5rem;
-}
-
-.punctuality h3 {
-  grid-column: 1 / -1;
-}
-
-.overview .chart:nth-of-type(5),
-.overview .departures {
-  grid-column: span 12;
-}
-
-.overview .chart:nth-of-type(6),
-.overview .facts {
-  grid-column: span 12;
-}
-
-.lines-main h3 {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  margin: 0;
-  font-size: 1rem;
-  text-align: left;
-}
-
-.lines-main h3 small {
-  font-weight: 500;
-}
-
-.lines-main h3 .icon {
-  width: 1.6rem;
-  height: 1.6rem;
-  color: var(--late);
-}
-
-.ring {
-  display: grid;
-  place-items: center;
-  width: 8.75rem;
-  height: 8.75rem;
-  margin: 0.6rem 0 0 1.5rem;
-  border-radius: 50%;
-}
-
-.ring span {
-  display: grid;
-  place-items: center;
-  width: 7rem;
-  height: 7rem;
-  border-radius: 50%;
-  background: var(--surface);
-  font-size: 1.6rem;
-  font-weight: 800;
-}
-
-.kpi p {
-  margin: 0.5rem 0 0;
-  color: var(--muted);
-  font-size: 0.9rem;
-}
-
-.kpi .big {
-  margin-top: 1.6rem;
-  color: var(--ink);
-  font-size: 2.1rem;
-  font-weight: 800;
-  white-space: nowrap;
-}
-
-.kpi .change strong {
-  display: block;
-  color: var(--ok);
-  font-size: 1.05rem;
-}
-
-.punctuality .change {
-  text-align: left;
-}
-
-.plot.labelled {
-  padding-top: 1.6rem;
-}
-
-.plot.labelled li {
-  margin-inline: 0.35rem;
-}
-
-.bar.good {
-  background: color-mix(in srgb, var(--ok) 72%, var(--surface));
-}
-
-.bar.fair {
-  background: color-mix(in srgb, var(--accent) 70%, var(--surface));
-}
-
-.bar-value {
-  position: absolute;
-  bottom: 100%;
-  left: 50%;
-  translate: -50% 0;
-  font-size: 0.75rem;
-  font-weight: 700;
-  white-space: nowrap;
 }
 
 .ends-switch {
@@ -412,69 +387,28 @@
   text-align: right;
 }
 
-.history {
-  display: grid;
-  grid-template-rows: 18rem 18rem;
-  gap: 1rem;
+.departures li {
+  grid-template-columns: 4.5rem 1fr auto;
 }
 
-.route .map {
-  height: 30rem;
+.stop-main h2 {
+  flex-wrap: nowrap;
+  align-items: flex-start;
 }
 
-.demo-note {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 0.35rem;
-  margin: 0;
-  color: var(--muted);
-  font-size: 0.75rem;
-}
-
-@media (max-width: 90rem) {
-  .lines-page {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .overview {
-    grid-template-rows: auto;
-  }
-
-  .overview .kpi,
-  .overview .punctuality {
-    grid-column: span 12;
-  }
-
-  .overview .chart,
-  .overview .departures,
-  .overview .facts {
-    grid-column: 1 / -1 !important;
-    min-height: 13rem;
-  }
-
-  /* The chosen line comes first; the list follows. */
-  .lines-main {
-    order: -1;
-  }
+.stop-main h2 .icon {
+  flex: none;
 }
 
 @media (max-width: 40rem) {
-  .overview .kpi,
-  .overview .punctuality {
-    grid-column: 1 / -1;
+  .tabs button {
+    gap: 0.35rem;
+    padding: 0 0.4rem;
+    font-size: 0.85rem;
   }
 
-  .departures li {
-    grid-template-columns: 4.5rem 1fr auto;
-  }
-
-  .departures li .ends:nth-child(2) {
+  .tabs button .icon {
     display: none;
-  }
-
-  nav {
-    scrollbar-width: none;
   }
 
   .map-notes {
@@ -486,312 +420,13 @@
   }
 }
 
-/* Stops page: list, chosen stop, and map with facts. */
-.stops-page {
-  grid-template-columns: minmax(20rem, 27.6rem) minmax(0, 1fr) minmax(19rem, 27.7rem);
+.pager button[aria-current='page'],
+.tabs button[aria-selected='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
 }
 
-.stops-page .lines-side .demo-note {
-  justify-content: flex-start;
-}
-
-.stop-name {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.25;
-}
-
-.stop-name strong,
-.stop-name small {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.stop-name small {
-  color: var(--muted);
-}
-
-.stop-main,
-.stop-side,
-.stop-body {
-  display: flex;
-  flex-direction: column;
-  gap: 1.1rem;
-  min-width: 0;
-}
-
-.stop-main h2 {
-  font-size: 2.3rem;
-  gap: 0.6rem;
-}
-
-.stop-main h2 .icon {
-  fill: var(--accent);
-  stroke: var(--accent);
-}
-
-.line-head p {
-  margin: 0;
-  color: var(--muted);
-}
-
-.tabs.four {
-  grid-template-columns: repeat(4, minmax(max-content, 1fr));
-}
-
-.stop-body {
-  flex: 1;
-}
-
-.stop-kpis {
-  display: grid;
-  grid-template-columns: 1.5fr 1fr 1fr;
-  gap: 0.75rem;
-}
-
-.stop-kpis .punctuality {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-content: start;
-  align-items: center;
-  column-gap: 1rem;
-}
-
-.stop-kpis .ring {
-  width: 7.5rem;
-  height: 7.5rem;
-  margin-left: 0.5rem;
-}
-
-.stop-kpis .ring span {
-  width: 6rem;
-  height: 6rem;
-  font-size: 1.4rem;
-}
-
-.stop-kpis .kpi {
-  text-align: center;
-}
-
-.stop-kpis h3 {
-  font-size: 0.85rem;
-}
-
-.arrivals ul {
-  margin: 0.6rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.arrivals li {
-  display: flex;
-  align-items: center;
-  gap: 0.9rem;
-  min-height: 2.25rem;
-  border-bottom: 1px solid var(--line);
-  font-size: 0.9rem;
-}
-
-.arrivals .delay {
-  min-width: 5.25rem;
-}
-
-.arrivals .clock {
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.arrivals .more {
-  width: 100%;
-  margin-top: 0.5rem;
-  min-height: 2.25rem;
-}
-
-.stop-body > .chart {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-height: 14rem;
-}
-
-.stop-map {
-  height: 16.7rem;
-  padding: 0;
-  overflow: hidden;
-}
-
-.stop-map .map {
-  height: 100%;
-  min-height: 0;
-  margin: 0;
-}
-
-.serving .line-rows a {
-  min-height: 2.5rem;
-  font-size: 0.8rem;
-}
-
-@media (max-width: 90rem) {
-  .stops-page {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .stops-page .lines-side {
-    order: 1;
-  }
-}
-
-@media (max-width: 40rem) {
-  .stop-kpis {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .arrivals .clock {
-    display: none;
-  }
-}
-
-/* Fit a 1672 x 941 window, as in the reference. */
-@media (min-width: 90.01rem) {
-  .line-head {
-    flex-wrap: nowrap;
-  }
-
-  .line-head > div:first-child,
-  .line-head h2 {
-    min-width: 0;
-  }
-
-  .line-head h2 {
-    flex-wrap: nowrap;
-    font-size: 1.65rem;
-    white-space: nowrap;
-  }
-
-  .line-head h2 span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .line-head h2 .tag {
-    flex: none;
-    overflow: visible;
-  }
-
-  .stop-main h2 {
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .line-actions {
-    flex: none;
-    gap: 0.6rem;
-  }
-
-  .overview {
-    grid-template-rows: 11.2rem 11.6rem minmax(14rem, auto);
-    gap: 0.8rem;
-  }
-
-  .lines-main,
-  .stop-main,
-  .stop-side,
-  .stop-body {
-    gap: 0.8rem;
-  }
-
-  .line-rows a {
-    min-height: 2.6rem;
-  }
-
-  .serving .line-rows a {
-    min-height: 2.3rem;
-  }
-
-  .line-panel {
-    gap: 0.6rem;
-  }
-
-  .stop-body > .chart {
-    min-height: 11rem;
-  }
-}
-
-@media (min-width: 90.01rem) {
-  .overview .ring {
-    width: 7.25rem;
-    height: 7.25rem;
-    margin-top: 0.25rem;
-  }
-
-  .overview .ring span {
-    width: 5.75rem;
-    height: 5.75rem;
-    font-size: 1.4rem;
-  }
-
-  .lines-page {
-    padding-block: 0.8rem 0.4rem;
-  }
-
-  .lines-side {
-    gap: 0.5rem;
-  }
-
-  .lines-side .demo-note,
-  .lines-side > footer {
-    font-size: 0.72rem;
-  }
-
-  .demo-note {
-    margin-block: -0.3rem 0;
-  }
-
-  .stop-main h2 {
-    font-size: 1.7rem;
-    line-height: 1.15;
-    text-wrap: balance;
-  }
-
-  .stop-kpis .ring {
-    width: 6.75rem;
-    height: 6.75rem;
-  }
-
-  .stop-kpis .ring span {
-    width: 5.4rem;
-    height: 5.4rem;
-  }
-
-  .stop-kpis .big {
-    margin-top: 0.9rem;
-  }
-
-  .arrivals li {
-    min-height: 2.05rem;
-  }
-
-  .stop-body > .chart {
-    min-height: 10rem;
-  }
-}
-
-@media (min-width: 90.01rem) {
-  .stop-kpis > * {
-    padding-block: 0.6rem;
-  }
-
-  .stop-body > .chart {
-    min-height: 0;
-    padding-block: 0.6rem;
-  }
-
-  .arrivals {
-    padding-block: 0.6rem;
-  }
-
-  .stop-body .chart .bars,
-  .stop-body .chart .plot {
-    height: 5.5rem;
-  }
+.pager {
+  flex-wrap: wrap;
 }

@@ -26,3 +26,14 @@ export function ageText(seconds: number): string {
   const hours = Math.floor(minutes / 60);
   return hours === 1 ? '1 hora' : `${String(hours)} horas`;
 }
+
+/** How long until an instant, measured against the server's clock. */
+export function waitText(at: string, now: string): string {
+  const minutes = Math.round((Date.parse(at) - Date.parse(now)) / 60_000);
+  if (!(minutes >= 1)) {
+    return 'Agora';
+  }
+  return minutes < 60
+    ? `${String(minutes)} min`
+    : `${String(Math.floor(minutes / 60))} h ${String(minutes % 60).padStart(2, '0')}`;
+}

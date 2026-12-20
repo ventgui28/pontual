@@ -7,13 +7,35 @@ import { Icon, type IconName } from './Icon';
 
 const STALE_AFTER_S = 60;
 
-const PAGES: { to: string; label: string; icon: IconName }[] = [
-  { to: '/', label: 'Mapa ao vivo', icon: 'map' },
+type Page = { to: string; label: string; icon: IconName };
+
+const PAGES: Page[] = [
+  { to: '/', label: 'Início', icon: 'home' },
+  { to: '/mapa', label: 'Mapa', icon: 'map' },
   { to: '/linhas', label: 'Linhas', icon: 'bus' },
   { to: '/paragens', label: 'Paragens', icon: 'pin' },
-  { to: '/rankings', label: 'Rankings', icon: 'chart' },
+  { to: '/favoritos', label: 'Favoritos', icon: 'star' },
+  { to: '/estatisticas', label: 'Estatísticas', icon: 'chart' },
   { to: '/sobre', label: 'Sobre', icon: 'info' },
 ];
+
+/** The bar at the bottom of a phone. */
+const TABBAR: Page[] = [
+  { to: '/', label: 'Início', icon: 'home' },
+  { to: '/mapa', label: 'Mapa', icon: 'map' },
+  { to: '/pesquisa', label: 'Pesquisa', icon: 'search' },
+  { to: '/favoritos', label: 'Favoritos', icon: 'star' },
+  { to: '/mais', label: 'Mais', icon: 'more' },
+];
+
+function Links({ pages }: { pages: Page[] }) {
+  return pages.map((page) => (
+    <NavLink key={page.to} to={page.to} end={page.to === '/'}>
+      <Icon name={page.icon} />
+      {page.label}
+    </NavLink>
+  ));
+}
 
 function SystemStatus() {
   const status = useStatus();
@@ -55,8 +77,8 @@ function Logo() {
 export function Layout() {
   const dark = useTheme() === 'dark';
   const { pathname } = useLocation();
-  // Dashboards use the whole window and place the attribution themselves.
-  const wide = pathname === '/' || /^\/(linhas|paragens|rankings|sobre)/.test(pathname);
+  // These pages use the whole window and place the attribution themselves.
+  const wide = /^\/(mapa|linhas|paragens|sobre|estatisticas)/.test(pathname);
   return (
     <>
       <a className="skip" href="#conteudo">
@@ -72,13 +94,11 @@ export function Layout() {
             Metropolitana
           </span>
         </p>
-        <nav aria-label="Principal">
-          {PAGES.map((page) => (
-            <NavLink key={page.to} to={page.to} end={page.to === '/'}>
-              <Icon name={page.icon} />
-              {page.label}
-            </NavLink>
-          ))}
+        <nav className="topnav" aria-label="Principal">
+          <Links pages={PAGES} />
+        </nav>
+        <nav className="tabbar" aria-label="Atalhos">
+          <Links pages={TABBAR} />
         </nav>
         <button
           type="button"

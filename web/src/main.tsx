@@ -7,6 +7,7 @@ import './styles.css';
 import './dashboard.css';
 import './lines.css';
 import './pages.css';
+import './simple.css';
 
 const root = document.getElementById('root');
 if (!root) {

@@ -9,7 +9,6 @@ export interface VehiclePoint {
   bearing: number | null;
   color: string;
   line?: string;
-  status?: 'ok' | 'late' | 'very-late';
 }
 
 export interface Path {

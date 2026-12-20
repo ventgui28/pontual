@@ -3,7 +3,6 @@ import { useSearchParams } from 'react-router';
 
 import { Attribution } from '../components/Attribution';
 import { Sidebar, type View } from '../components/dashboard/Sidebar';
-import { Stats } from '../components/dashboard/Stats';
 import { Icon } from '../components/Icon';
 import { LazyMap } from '../components/LazyMap';
 import { QueryState } from '../components/QueryState';
@@ -11,7 +10,6 @@ import { StaleNotice } from '../components/StaleNotice';
 import { VehicleTable } from '../components/VehicleTable';
 import { useLine, useLines, useVehicles } from '../hooks/queries';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
-import { delayStatus, demoDelay } from '../lib/demo';
 import { paths, stopPoints, vehiclePoints } from '../lib/geo';
 import { central } from '../lib/route';
 
@@ -26,15 +24,6 @@ function Legend({ lineId }: { lineId: string | null | undefined }) {
           <span className="key route" /> Linha selecionada{lineId != null && ` (${lineId})`}
         </li>
         <li>
-          <span className="key dot ok" /> Autocarro a horas (≤ 2 min)
-        </li>
-        <li>
-          <span className="key dot late" /> Atraso ligeiro (3 – 5 min)
-        </li>
-        <li>
-          <span className="key dot very-late" /> Atraso elevado (&gt; 5 min)
-        </li>
-        <li>
           <span className="key stop" /> Paragem da linha
         </li>
       </ul>
@@ -43,7 +32,7 @@ function Legend({ lineId }: { lineId: string | null | undefined }) {
 }
 
 export function MapPage() {
-  useDocumentTitle('Mapa ao vivo');
+  useDocumentTitle('Mapa');
   const [params, setParams] = useSearchParams();
   const lineId = params.get('linha');
   const lines = useLines();
@@ -69,14 +58,7 @@ export function MapPage() {
   const line = useLine(selected?.line_id ?? lineId);
   const pattern = line.data?.patterns.find((p) => p.id === selected?.pattern_id);
 
-  const points = useMemo(
-    () =>
-      vehiclePoints(list, lines.data ?? []).map((point) => ({
-        ...point,
-        status: delayStatus(demoDelay(point.id)),
-      })),
-    [list, lines.data],
-  );
+  const points = useMemo(() => vehiclePoints(list, lines.data ?? []), [list, lines.data]);
   const shown = useMemo(
     () => (line.data && pattern ? { ...line.data, patterns: [pattern] } : line.data),
     [line.data, pattern],
@@ -110,7 +92,7 @@ export function MapPage() {
         <div className="board-title">
           <h1>
             <Icon name="pin" />
-            Mapa ao vivo
+            Mapa
           </h1>
           <p>Acompanha os autocarros da Carris Metropolitana em tempo real.</p>
         </div>
@@ -140,13 +122,8 @@ export function MapPage() {
           )}
           <div className="map-notes">
             <Attribution />
-            <p>
-              <Icon name="info" />
-              Atrasos e estatísticas ilustrativos
-            </p>
           </div>
         </div>
-        <Stats active={list.length} lines={lines.data ?? []} />
       </div>
     </div>
   );

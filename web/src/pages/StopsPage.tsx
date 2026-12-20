@@ -16,22 +16,15 @@ export function StopsPage() {
   useDocumentTitle(stopId === undefined ? 'Paragens' : (stop.data?.name ?? 'Paragem'));
 
   return (
-    <div className="lines-page stops-page">
+    <div className={`lines-page stops-page${stopId === undefined ? '' : ' picked'}`}>
       <div className="lines-side">
         <h1>
           <Icon name="pin" />
           Paragens
         </h1>
-        <p>
-          Consulta as paragens da Carris Metropolitana, vê os próximos autocarros e analisa a sua
-          pontualidade.
-        </p>
+        <p>Próximos autocarros em cada paragem.</p>
         <StopList selected={selected} />
         <Attribution />
-        <p className="demo-note">
-          <Icon name="info" />
-          Dados ilustrativos: pontualidade, atrasos e passagens analisadas.
-        </p>
       </div>
       {stop.data ? (
         <StopDetail key={stop.data.id} stop={stop.data} />

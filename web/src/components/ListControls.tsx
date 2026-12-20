@@ -1,34 +1,4 @@
-import { Icon } from './Icon';
-
-const ORDERS = [
-  { id: 'all', label: 'Todas', icon: null },
-  { id: 'best', label: 'Mais pontuais', icon: 'trophy' },
-  { id: 'worst', label: 'Menos pontuais', icon: 'alert' },
-] as const;
-
-export type Order = (typeof ORDERS)[number]['id'];
-
 export const PER_PAGE = 10;
-
-export function Orders({ value, onChange }: { value: Order; onChange: (order: Order) => void }) {
-  return (
-    <div className="orders" role="group" aria-label="Ordenar">
-      {ORDERS.map((option) => (
-        <button
-          key={option.id}
-          type="button"
-          aria-pressed={value === option.id}
-          onClick={() => {
-            onChange(option.id);
-          }}
-        >
-          {option.icon && <Icon name={option.icon} />}
-          {option.label}
-        </button>
-      ))}
-    </div>
-  );
-}
 
 /** 1 2 3 4 5 … 10, keeping the current page in view. */
 function pageNumbers(page: number, pages: number): (number | '…')[] {

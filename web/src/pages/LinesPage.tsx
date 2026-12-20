@@ -16,16 +16,13 @@ export function LinesPage() {
   useDocumentTitle(lineId === undefined ? 'Linhas' : `Linha ${lineId}`);
 
   return (
-    <div className="lines-page">
+    <div className={lineId === undefined ? 'lines-page' : 'lines-page picked'}>
       <div className="lines-side">
         <h1>
           <Icon name="bus" />
           Linhas
         </h1>
-        <p>
-          Explora todas as linhas da Carris Metropolitana e consulta a sua pontualidade, percurso e
-          histórico.
-        </p>
+        <p>Partidas, horários, percurso e paragens de cada linha.</p>
         <LineList lines={lines.data ?? []} selected={selected} />
         <Attribution />
       </div>
@@ -38,10 +35,6 @@ export function LinesPage() {
             error={line.error ?? lines.error}
           />
         )}
-        <p className="demo-note">
-          <Icon name="info" />
-          Dados ilustrativos: pontualidade, atrasos, viagens e previsão.
-        </p>
       </div>
     </div>
   );
