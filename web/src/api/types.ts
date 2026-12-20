@@ -48,12 +48,29 @@ export interface Arrival {
   line_id: string;
   headsign: string | null;
   scheduled_arrival: string;
+  /** The operator's estimate, when it gives one. */
+  estimated_arrival: string | null;
 }
 
 export interface Arrivals {
   generated_at: string;
   stop_id: string;
   arrivals: Arrival[];
+  estimates_available: boolean;
+}
+
+export interface Alert {
+  id: string;
+  header: string;
+  description: string;
+  effect: string | null;
+  line_ids: string[];
+  stop_ids: string[];
+}
+
+export interface Alerts {
+  available: boolean;
+  alerts: Alert[];
 }
 
 export interface Vehicle {

@@ -5,6 +5,7 @@ from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 
+import httpx
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from redis.asyncio import Redis
@@ -12,7 +13,9 @@ from sqlalchemy.ext.asyncio import create_async_engine
 
 from pontual.api import problems, ratelimit
 from pontual.api.deps import PREFIX, Services
-from pontual.api.routers import lines, status, stops, vehicles
+from pontual.api.routers import alerts, lines, status, stops, vehicles
+from pontual.api.upstream import Upstream
+from pontual.carris.client import CarrisClient
 from pontual.config import ApiSettings
 from pontual.observability.metrics import HTTP_DURATION
 
@@ -23,17 +26,36 @@ def utcnow() -> datetime:
     return datetime.now(UTC)
 
 
-def create_app(settings: ApiSettings, *, now: Callable[[], datetime] = utcnow) -> FastAPI:
+# A person is waiting for the answer: one quick try, and the timetable is there anyway.
+UPSTREAM_TIMEOUT = httpx.Timeout(4.0, connect=2.0)
+
+
+def create_app(
+    settings: ApiSettings,
+    *,
+    now: Callable[[], datetime] = utcnow,
+    transport: httpx.AsyncBaseTransport | None = None,
+) -> FastAPI:
+    """`transport` replaces the network for the upstream API, in tests."""
+
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         engine = create_async_engine(settings.database_url, pool_pre_ping=True)
         redis = Redis.from_url(
             settings.redis_url, decode_responses=True, socket_timeout=5, socket_connect_timeout=5
         )
-        app.state.services = Services(engine, redis, now)
+        http = httpx.AsyncClient(
+            base_url=settings.carris_base_url,
+            headers={"User-Agent": settings.carris_user_agent},
+            timeout=UPSTREAM_TIMEOUT,
+            transport=transport,
+        )
+        upstream = Upstream(CarrisClient(http, max_attempts=1), redis)
+        app.state.services = Services(engine, redis, now, upstream)
         try:
             yield
         finally:
+            await http.aclose()
             await redis.aclose()
             await engine.dispose()
 
@@ -47,7 +69,13 @@ def create_app(settings: ApiSettings, *, now: Callable[[], datetime] = utcnow) -
         lifespan=lifespan,
     )
     problems.install(app)
-    for router in (lines.router, stops.router, vehicles.router, status.router):
+    for router in (
+        lines.router,
+        stops.router,
+        vehicles.router,
+        status.router,
+        alerts.router,
+    ):
         app.include_router(router)
     app.include_router(status.internal)
 

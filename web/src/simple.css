@@ -306,3 +306,93 @@ header .system {
     width: auto;
   }
 }
+
+/* Service alerts and "when should I leave". */
+.alerts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.alerts details {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--late);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.alerts summary {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.alerts summary .icon {
+  flex: none;
+  color: var(--late);
+}
+
+.alerts p {
+  margin: 0.5rem 0 0;
+  overflow-wrap: anywhere;
+}
+
+.service {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.service p {
+  margin: 0;
+}
+
+.leave {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.leave p {
+  margin: 0;
+}
+
+.leave-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.leave-options label {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.leave-options select {
+  min-height: 2.75rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+.leave-now {
+  font-size: 1.6rem;
+  font-weight: 800;
+}
+
+.board:has(.scope) {
+  grid-template-rows: auto auto minmax(20rem, 1fr);
+}
+
+.scope button {
+  min-height: 2.75rem;
+}

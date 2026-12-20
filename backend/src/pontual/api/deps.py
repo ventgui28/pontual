@@ -9,6 +9,8 @@ from fastapi import Depends, Request
 from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine
 
+from pontual.api.upstream import Upstream
+
 PREFIX = "/api/v1"
 
 
@@ -17,6 +19,7 @@ class Services:
     engine: AsyncEngine
     redis: Redis
     now: Callable[[], datetime]
+    upstream: Upstream
 
 
 def services(request: Request) -> Services:

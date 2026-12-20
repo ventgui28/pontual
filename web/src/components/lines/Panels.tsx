@@ -5,6 +5,7 @@ import type { LineDetail, Pattern } from '../../api/types';
 import { useArrivals, useVehicles } from '../../hooks/queries';
 import { lisbonTime, waitText } from '../../lib/format';
 import { direction, length } from '../../lib/route';
+import { Alerts } from '../Alerts';
 import { Icon, type IconName } from '../Icon';
 import { QueryState } from '../QueryState';
 
@@ -45,9 +46,12 @@ function Service({ lineId }: { lineId: string }) {
         : `${String(count)} autocarros em circulação agora`;
   }
   return (
-    <p className="service" role="status">
-      <strong>{text}</strong> Os avisos de serviço ainda não estão ligados ao Pontual.
-    </p>
+    <div className="service">
+      <p role="status">
+        <strong>{text}</strong>
+      </p>
+      <Alerts lineIds={[lineId]} none="Sem avisos de serviço para esta linha." />
+    </div>
   );
 }
 

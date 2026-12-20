@@ -13,7 +13,7 @@ import type { Feature, FeatureCollection, GeoJsonProperties } from 'geojson';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import { useEffect, useRef, useState } from 'react';
 
-import { bounds, type Path, type StopPoint, type VehiclePoint } from '../lib/geo';
+import { between, bounds, type Path, type StopPoint, type VehiclePoint } from '../lib/geo';
 import { type Theme, useTheme } from '../lib/theme';
 
 setWorkerUrl(workerUrl);
@@ -228,6 +228,9 @@ function portugueseLabels(map: MapLibreMap) {
   }
 }
 
+const GLIDE_MS = 1200;
+const GLIDE_ZOOM = 13;
+
 export default function MapView({
   label,
   vehicles = NONE,
@@ -243,6 +246,8 @@ export default function MapView({
   const [map, setMap] = useState<MapLibreMap | null>(null);
   const handlers = useRef({ onSelectVehicle, onSelectStop });
   const fitted = useRef('');
+  // Where each bus is drawn now, so that it can glide from there.
+  const shown = useRef(new Map<string, [number, number]>());
   const theme = useTheme();
   // Changing theme rebuilds the map: it should reopen where the person was looking.
   const camera = useRef<{ center: [number, number]; zoom: number }>({ center: LISBON, zoom: 10.8 });
@@ -330,10 +335,51 @@ export default function MapView({
           point(lon, lat, bearing === null ? rest : { ...rest, bearing }),
         ),
       );
-    const open = vehicles.filter((vehicle) => vehicle.id === selectedVehicle);
-    const others = vehicles.filter((vehicle) => vehicle.id !== selectedVehicle);
-    void map?.getSource<GeoJSONSource>('vehicles')?.setData(features(others));
-    void map?.getSource<GeoJSONSource>('selected')?.setData(features(open));
+    const draw = (list: VehiclePoint[]) => {
+      const open = list.filter((vehicle) => vehicle.id === selectedVehicle);
+      const others = list.filter((vehicle) => vehicle.id !== selectedVehicle);
+      void map?.getSource<GeoJSONSource>('vehicles')?.setData(features(others));
+      void map?.getSource<GeoJSONSource>('selected')?.setData(features(open));
+    };
+    const before = shown.current;
+    const remember = (list: VehiclePoint[]) => {
+      shown.current = new Map(list.map((v) => [v.id, [v.lon, v.lat]]));
+    };
+    // Gliding only shows up close, and costs too much with every bus on screen.
+    const moved = vehicles.some((v) => {
+      const from = before.get(v.id);
+      return from !== undefined && (from[0] !== v.lon || from[1] !== v.lat);
+    });
+    const glide =
+      moved &&
+      map !== null &&
+      map.getZoom() >= GLIDE_ZOOM &&
+      !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!glide) {
+      remember(vehicles);
+      draw(vehicles);
+      return;
+    }
+    let frame = 0;
+    let drawn = 0;
+    const start = performance.now();
+    const step = (time: number) => {
+      const part = Math.min(1, (time - start) / GLIDE_MS);
+      // About 20 redraws a second are enough, and kind to slow phones.
+      if (part === 1 || time - drawn >= 50) {
+        drawn = time;
+        const list = between(before, vehicles, part);
+        remember(list);
+        draw(list);
+      }
+      if (part < 1) {
+        frame = requestAnimationFrame(step);
+      }
+    };
+    frame = requestAnimationFrame(step);
+    return () => {
+      cancelAnimationFrame(frame);
+    };
   }, [map, vehicles, selectedVehicle]);
 
   useEffect(() => {

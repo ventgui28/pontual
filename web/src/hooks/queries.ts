@@ -1,7 +1,16 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { getJson } from '../api/client';
-import type { Arrivals, Line, LineDetail, Stop, Status, StopDetail, Vehicles } from '../api/types';
+import type {
+  Alerts,
+  Arrivals,
+  Line,
+  LineDetail,
+  Stop,
+  Status,
+  StopDetail,
+  Vehicles,
+} from '../api/types';
 
 export const VEHICLES_EVERY_MS = 10_000;
 const ARRIVALS_EVERY_MS = 30_000;
@@ -92,5 +101,22 @@ export function useVehicles(lineId: string | null) {
         signal,
       ),
     refetchInterval: VEHICLES_EVERY_MS,
+  });
+}
+
+/** Service alerts that mention any of the lines or stops; nothing is asked without any. */
+export function useAlerts(lineIds: string[], stopIds: string[]) {
+  const query = [
+    ...lineIds.map((id) => `line_id=${encodeURIComponent(id)}`),
+    ...stopIds.map((id) => `stop_id=${encodeURIComponent(id)}`),
+  ]
+    .sort()
+    .slice(0, 50)
+    .join('&');
+  return useQuery({
+    queryKey: ['alerts', query],
+    queryFn: ({ signal }) => getJson<Alerts>(`/alerts?${query}`, signal),
+    enabled: query !== '',
+    refetchInterval: 120_000,
   });
 }

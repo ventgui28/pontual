@@ -56,12 +56,32 @@ class Arrival(BaseModel):
     line_id: str
     headsign: str | None
     scheduled_arrival: datetime
+    # The operator's estimate; null when it gives none.
+    estimated_arrival: datetime | None = None
 
 
 class Arrivals(BaseModel):
     generated_at: datetime
     stop_id: str
     arrivals: list[Arrival]
+    # False when the source of the estimates could not be reached.
+    estimates_available: bool
+
+
+class Alert(BaseModel):
+    id: str
+    header: str
+    description: str
+    # GTFS-RT effect, such as "DETOUR".
+    effect: str | None
+    line_ids: list[str]
+    stop_ids: list[str]
+
+
+class Alerts(BaseModel):
+    # False when the source could not be reached: no alerts then means nothing.
+    available: bool
+    alerts: list[Alert]
 
 
 class Vehicle(BaseModel):

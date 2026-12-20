@@ -1,16 +1,22 @@
+import asyncio
 from typing import Annotated
 
 from fastapi import APIRouter, Query, Request, Response
 
-from pontual.api import queries, schemas
+from pontual.api import arrivals, queries, schemas
 from pontual.api.cache import ARRIVALS_MAX_AGE, STATIC_MAX_AGE, cached
 from pontual.api.deps import PREFIX, ConnectionDep, ServicesDep
 from pontual.api.problems import ProblemError
+from pontual.carris.models import parse_estimates
 
 # The prefix is set here, not on inclusion, so that metrics see the full route path.
 router = APIRouter(prefix=PREFIX, tags=["stops"])
 
 Bbox = tuple[float, float, float, float]
+# Extra rows read to make up for those already gone by.
+PASSED_ROOM = 150
+# The current ID and the former ones asked about, at most.
+MAX_IDS = 3
 
 
 def parse_bbox(value: str) -> Bbox:
@@ -64,9 +70,21 @@ async def get_arrivals(
     state: ServicesDep,
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
 ) -> Response:
-    """Scheduled times only; predictions come later."""
+    """The timetable, with the operator's estimate next to it where there is one."""
     stop = await _require_stop(connection, stop_id)
     now = state.now()
-    found = await queries.arrivals(connection, stop.id, now, limit)
-    body = schemas.Arrivals(generated_at=now, stop_id=stop.id, arrivals=found)
+    scheduled = await queries.arrivals(
+        connection, stop.id, now - arrivals.LOOKBACK, limit + PASSED_ROOM
+    )
+    ids = [stop.id, *(await queries.old_stop_ids(connection, [stop.id]))][:MAX_IDS]
+    payloads = await asyncio.gather(*(state.upstream.arrivals(i) for i in ids))
+    records = [record for payload in payloads for record in payload or []]
+    estimates = parse_estimates(records)
+    found = arrivals.merge(scheduled, estimates, now, limit)
+    body = schemas.Arrivals(
+        generated_at=now,
+        stop_id=stop.id,
+        arrivals=found,
+        estimates_available=any(payload is not None for payload in payloads),
+    )
     return cached(request, body, ARRIVALS_MAX_AGE)

@@ -1,66 +1,17 @@
-import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 
+import { Alerts } from '../components/Alerts';
 import { Arrivals } from '../components/Arrivals';
 import { Icon } from '../components/Icon';
 import { QueryState } from '../components/QueryState';
 import { SearchBox } from '../components/SearchBox';
 import { useLines, useStop, useStopsIn } from '../hooks/queries';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
+import { usePosition } from '../hooks/usePosition';
 import { type Favourite, useFavourites } from '../lib/favourites';
-import { around, greeting, metresBetween, type Position } from '../lib/place';
+import { around, greeting, metresBetween } from '../lib/place';
 
 const NEAR_STOPS = 3;
-/** Set once the person has asked, so that the next visit does not ask them to tap again. */
-const ASKED = 'pontual-nearby';
-
-function asked(): boolean {
-  try {
-    return window.localStorage.getItem(ASKED) === '1';
-  } catch {
-    return false;
-  }
-}
-
-function usePosition() {
-  const [wanted, setWanted] = useState(asked);
-  const [position, setPosition] = useState<Position | null>(null);
-  const [problem, setProblem] = useState('');
-
-  useEffect(() => {
-    if (!wanted || !('geolocation' in navigator)) {
-      return;
-    }
-    navigator.geolocation.getCurrentPosition(
-      (found) => {
-        setProblem('');
-        setPosition({ lat: found.coords.latitude, lon: found.coords.longitude });
-        try {
-          window.localStorage.setItem(ASKED, '1');
-        } catch {
-          // Asked again next time.
-        }
-      },
-      () => {
-        setProblem('Não foi possível obter a tua localização. Podes pesquisar a paragem.');
-        setWanted(false);
-      },
-      { maximumAge: 60_000, timeout: 15_000 },
-    );
-  }, [wanted]);
-
-  const unsupported = wanted && !('geolocation' in navigator);
-  return {
-    position,
-    problem: unsupported ? 'Este navegador não permite obter a localização.' : problem,
-    searching: wanted && !unsupported && position === null && problem === '',
-    ask: () => {
-      setProblem('');
-      setWanted(true);
-    },
-  };
-}
-
 function Nearby() {
   const { position, problem, searching, ask } = usePosition();
   const stops = useStopsIn(position ? around(position) : null);
@@ -84,7 +35,7 @@ function Nearby() {
           <p className="hint">A localização só é usada para encontrar paragens.</p>
         </div>
       )}
-      <p role="status">{problem}</p>
+      <p role="status">{problem && `${problem} Podes pesquisar a paragem.`}</p>
       {position && <QueryState pending={stops.isPending} error={stops.error} />}
       {position && stops.data && near.length === 0 && <p>Não há paragens perto de ti.</p>}
       {near.map(({ stop, metres }) => (
@@ -122,6 +73,11 @@ function Saved() {
   return (
     <section className="home-section" aria-labelledby="favoritos">
       <h2 id="favoritos">Os teus favoritos</h2>
+      <Alerts
+        lineIds={lines.map((line) => line.id)}
+        stopIds={stops.map((stop) => stop.id)}
+        none="Sem avisos para os teus favoritos."
+      />
       {favourites.length === 0 && (
         <p>Guarda uma paragem ou linha com o botão “Favoritar” para a ver aqui.</p>
       )}
@@ -163,7 +119,8 @@ export function HomePage() {
         Ver os autocarros no mapa
       </Link>
       <p className="hint">
-        Os tempos são do horário previsto. O Pontual ainda não mostra atrasos nem avisos de serviço.
+        As estimativas são as da Carris Metropolitana. Sem estimativa, o tempo é o do horário
+        previsto.
       </p>
     </div>
   );

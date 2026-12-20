@@ -1,8 +1,10 @@
 import { Link } from 'react-router';
 
 import type { Line, Pattern, Vehicle } from '../../api/types';
+import { useArrivals } from '../../hooks/queries';
 import { ageText } from '../../lib/format';
-import { direction, nextStopName } from '../../lib/route';
+import { delayMinutes } from '../../lib/leave';
+import { direction, nextStop } from '../../lib/route';
 import { Icon } from '../Icon';
 import { SearchBox } from '../SearchBox';
 
@@ -45,6 +47,10 @@ interface DetailProps {
 }
 
 function Detail({ vehicle, line, pattern, generatedAt }: DetailProps) {
+  const next = nextStop(pattern, vehicle);
+  const arrivals = useArrivals(next?.id ?? '');
+  const arrival = arrivals.data?.arrivals.find((a) => a.trip_id === vehicle.trip_id);
+  const delay = arrival ? delayMinutes(arrival) : null;
   const age =
     generatedAt === undefined
       ? null
@@ -63,12 +69,18 @@ function Detail({ vehicle, line, pattern, generatedAt }: DetailProps) {
           <div>
             <Icon name="clock" />
             <dt>Atraso:</dt>
-            <dd>Ainda não calculado</dd>
+            <dd>
+              {delay === null
+                ? 'Sem estimativa oficial'
+                : delay === 0
+                  ? 'A horas (estimativa)'
+                  : `${String(Math.abs(delay))} min ${delay > 0 ? 'atrasado' : 'adiantado'} (estimativa)`}
+            </dd>
           </div>
           <div>
             <Icon name="pin" />
             <dt>Próxima paragem:</dt>
-            <dd>{nextStopName(pattern, vehicle) ?? '—'}</dd>
+            <dd>{next?.name ?? '—'}</dd>
           </div>
           <div>
             <Icon name="gauge" />

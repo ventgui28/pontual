@@ -4,9 +4,11 @@ import { Link } from 'react-router';
 import type { StopDetail as Detail } from '../../api/types';
 import { direction } from '../../lib/route';
 import { Actions } from '../Actions';
+import { Alerts } from '../Alerts';
 import { Arrivals } from '../Arrivals';
 import { Icon, type IconName } from '../Icon';
 import { LazyMap } from '../LazyMap';
+import { LeaveAssistant } from '../LeaveAssistant';
 
 const SHOWN = 6;
 
@@ -80,14 +82,15 @@ export function StopDetail({ stop }: { stop: Detail }) {
           </div>
           <Actions type="stop" id={stop.id} />
         </div>
+        <Alerts lineIds={stop.lines.map((line) => line.id)} stopIds={[stop.id]} />
         <section className="panel" aria-labelledby="proximos">
           <h3 id="proximos">
             <Icon name="clock" />
-            Próximos autocarros <small>(horário previsto)</small>
+            Próximos autocarros
           </h3>
           <Arrivals stopId={stop.id} limit={SHOWN} />
-          <p className="hint">Sem estimativas em tempo real: os atrasos não estão incluídos.</p>
         </section>
+        <LeaveAssistant stop={stop} />
       </div>
       <div className="stop-side">
         <ServingLines stop={stop} />

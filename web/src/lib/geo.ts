@@ -68,3 +68,21 @@ export function bounds(points: [number, number][]): [number, number, number, num
   }
   return [west, south, east, north];
 }
+
+/** Positions part of the way (0 to 1) from where each vehicle was to where it is now. */
+export function between(
+  before: Map<string, [number, number]>,
+  vehicles: VehiclePoint[],
+  part: number,
+): VehiclePoint[] {
+  return vehicles.map((vehicle) => {
+    const from = before.get(vehicle.id);
+    return from
+      ? {
+          ...vehicle,
+          lon: from[0] + (vehicle.lon - from[0]) * part,
+          lat: from[1] + (vehicle.lat - from[1]) * part,
+        }
+      : vehicle;
+  });
+}

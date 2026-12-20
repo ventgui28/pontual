@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { getJson } from '../api/client';
 import { lineDetail, vehicle } from '../test-utils';
 import { ageText, lisbonTime } from './format';
-import { bounds, DEFAULT_COLOR, paths, stopPoints, vehiclePoints } from './geo';
+import { between, bounds, DEFAULT_COLOR, paths, stopPoints, vehiclePoints } from './geo';
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -38,6 +38,14 @@ describe('geo', () => {
     expect(paths(twice)).toHaveLength(2);
     expect(stopPoints(twice)).toHaveLength(1);
     expect(paths(undefined)).toEqual([]);
+  });
+
+  it('moves vehicles part of the way, and leaves new ones where they are', () => {
+    const points = vehiclePoints([vehicle], []);
+    const before = new Map<string, [number, number]>([['v1', [-10, 38]]]);
+
+    expect(between(before, points, 0.5)[0]).toMatchObject({ lon: -9.5, lat: 38.35 });
+    expect(between(new Map(), points, 0.5)).toEqual(points);
   });
 
   it('computes the bounds of points', () => {

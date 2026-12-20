@@ -1,0 +1,202 @@
+[
+ {
+  "active_period": [
+   {
+    "end": 1800057599,
+    "start": 1796364000
+   }
+  ],
+  "cause": "CONSTRUCTION",
+  "description_text": {
+   "translation": [
+    {
+     "language": "pt",
+     "text": "Até 15 de janeiro, as linhas 3034 e 3038 poderão verificar atrasos devido a obras na Rua 5 de Outubro, em Fonte Santa."
+    }
+   ]
+  },
+  "effect": "SIGNIFICANT_DELAYS",
+  "header_text": {
+   "translation": [
+    {
+     "language": "pt",
+     "text": "Almada | 3034 e 3038: Possíveis atrasos"
+    }
+   ]
+  },
+  "informed_entity": [
+   {
+    "agency_id": "YA15B",
+    "route_id": "[YA15B]3034_0"
+   },
+   {
+    "agency_id": "YA15B",
+    "route_id": "[YA15B]3038_0"
+   }
+  ]
+ },
+ {
+  "active_period": [
+   {
+    "end": 1798761599,
+    "start": 1791298800
+   }
+  ],
+  "cause": "CONSTRUCTION",
+  "description_text": {
+   "translation": [
+    {
+     "language": "pt",
+     "text": "O tempo de percurso da linha 1528 poderá ser afetado devido a obras em Linda-a-Velha, estando a ser monitorizado de modo a avaliar eventuais ajustes que se demonstrem necessários."
+    }
+   ]
+  },
+  "effect": "SIGNIFICANT_DELAYS",
+  "header_text": {
+   "translation": [
+    {
+     "language": "pt",
+     "text": "Oeiras | 1528: Condicionamento de trânsito"
+    }
+   ]
+  },
+  "informed_entity": [
+   {
+    "agency_id": "LA77N",
+    "route_id": "[LA77N]1528_0"
+   }
+  ]
+ },
+ {
+  "active_period": [
+   {
+    "end": 1798761599,
+    "start": 1795784400
+   }
+  ],
+  "cause": "OTHER_CAUSE",
+  "description_text": {
+   "translation": [
+    {
+     "language": "pt",
+     "text": "A partir do dia 2 de dezembro, o horário das 7:00 passa para as 6:55, saída de Queluz- Belas (estação), o horário das 7:05 passa para as 7:00, saída de Queluz-Belas (Estação)."
+    }
+   ]
+  },
+  "effect": "ADDITIONAL_SERVICE",
+  "header_text": {
+   "translation": [
+    {
+     "language": "pt",
+     "text": "1528 | Alteração de Horário"
+    }
+   ]
+  },
+  "informed_entity": [
+   {
+    "agency_id": "LA77N",
+    "route_id": "[LA77N]1528_0"
+   }
+  ]
+ },
+ {
+  "active_period": [
+   {
+    "end": 1801166400,
+    "start": 1793606400
+   }
+  ],
+  "cause": "CONSTRUCTION",
+  "description_text": {
+   "translation": [
+    {
+     "language": "pt",
+     "text": "Devido a trabalhos na Estrada da Subserra, em São João dos Montes, poderão ocorrer atrasos em algumas circulações.\nAgradecemos a sua compreensão."
+    }
+   ]
+  },
+  "effect": "SIGNIFICANT_DELAYS",
+  "header_text": {
+   "translation": [
+    {
+     "language": "pt",
+     "text": "Vila Franca de Xira | Linha 2308 : Condicionamento - Estrada da Subserra (São João dos Montes)"
+    }
+   ]
+  },
+  "informed_entity": [
+   {
+    "agency_id": "BNA17",
+    "route_id": "[BNA17]2308_0"
+   }
+  ]
+ },
+ {
+  "active_period": [
+   {
+    "end": 1838998800,
+    "start": 1791529200
+   }
+  ],
+  "cause": "CONSTRUCTION",
+  "description_text": {
+   "translation": [
+    {
+     "language": "pt",
+     "text": "Devido à realização de trabalhos na Rua Dom Afonso de Albuquerque, em Santa Iria de Azoia, poderão registar-se alguns atrasos na linha 2539.\n\nAgradecemos a compreensão."
+    }
+   ]
+  },
+  "effect": "SIGNIFICANT_DELAYS",
+  "header_text": {
+   "translation": [
+    {
+     "language": "pt",
+     "text": "Loures | 2539 - Condicionamento : Rua Dom Afonso de Albuquerque - Santa Iria de Azóia"
+    }
+   ]
+  },
+  "informed_entity": [
+   {
+    "agency_id": "BNA17",
+    "route_id": "[BNA17]2539_0"
+   }
+  ]
+ },
+ {
+  "active_period": [
+   {
+    "end": 1801598400,
+    "start": 1793174400
+   }
+  ],
+  "cause": "CONSTRUCTION",
+  "description_text": {
+   "translation": [
+    {
+     "language": "pt",
+     "text": "Devido a realização de trabalhos na Estrada de Alpriarte, poderão ocorrer atrasos em algumas circulções.\n\nAgradecemos a sua compreensão."
+    }
+   ]
+  },
+  "effect": "SIGNIFICANT_DELAYS",
+  "header_text": {
+   "translation": [
+    {
+     "language": "pt",
+     "text": "Vila Franca de Xira | 2537 e 2538 : Condicionamento - Estrada de Alpriarte"
+    }
+   ]
+  },
+  "informed_entity": [
+   {
+    "agency_id": "BNA17",
+    "route_id": "[BNA17]2537_0"
+   },
+   {
+    "agency_id": "BNA17",
+    "route_id": "[BNA17]2538_0"
+   }
+  ]
+ }
+]

@@ -1,6 +1,6 @@
 """Reads from Postgres. Plain SQL: the queries are spatial and depend on the service calendar."""
 
-from collections.abc import Collection
+from collections.abc import Collection, Sequence
 from datetime import date, datetime, timedelta
 
 from sqlalchemy import bindparam, text
@@ -133,6 +133,18 @@ async def find_stop(connection: AsyncConnection, stop_id: str) -> schemas.Stop |
     )
     row = (await connection.execute(query, {"id": stop_id})).mappings().first()
     return None if row is None else schemas.Stop.model_validate(dict(row))
+
+
+async def old_stop_ids(connection: AsyncConnection, stop_ids: Sequence[str]) -> list[str]:
+    """Former IDs of these stops. The live data of the source still uses some of them."""
+    query = text(
+        """
+        SELECT alias FROM stop_alias
+        WHERE stop_id = ANY(:ids) AND alias NOT IN (SELECT id FROM stop)
+        ORDER BY alias
+        """
+    )
+    return list((await connection.execute(query, {"ids": list(stop_ids)})).scalars())
 
 
 async def lines_of_stop(

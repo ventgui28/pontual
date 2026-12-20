@@ -42,9 +42,13 @@ const api = {
         line_id: '4600',
         headsign: 'Barreiro',
         scheduled_arrival: '2026-12-19T19:05:00Z',
+        estimated_arrival: null,
       },
     ],
+    estimates_available: true,
   },
+  '/alerts?line_id=4600': { available: true, alerts: [] },
+  '/alerts?line_id=4600&stop_id=310009': { available: true, alerts: [] },
   '/stops?q=escola': [stopDetail],
   '/stops?q=(Esta%C3%A7%C3%A3o&limit=100': [stopDetail],
   '/stops?q=nada&limit=100': [],
@@ -112,7 +116,7 @@ describe('map page', () => {
       'href',
       '/linhas/4600',
     );
-    expect(detail).toHaveTextContent('Ainda não calculado');
+    expect(detail).toHaveTextContent('Sem estimativa oficial');
   });
 
   it.each([
@@ -242,7 +246,7 @@ describe('stops page', () => {
     renderAt('/paragens');
 
     expect(await screen.findByRole('heading', { level: 2, name: 'Escola' })).toBeInTheDocument();
-    expect(await screen.findByText(/Previsto às 19:05/)).toBeInTheDocument();
+    expect(await screen.findByText('Horário previsto: 19:05')).toBeInTheDocument();
     expect(screen.getByText('25 min', { selector: '.wait' })).toBeInTheDocument();
     expect(screen.getByText('Sem informação')).toBeInTheDocument();
     expect(screen.queryByText(/%/)).not.toBeInTheDocument();
@@ -352,5 +356,91 @@ describe('home and favourites pages', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Remover Casa' }));
     expect(screen.queryByRole('link', { name: 'Casa' })).not.toBeInTheDocument();
+  });
+});
+
+describe('official estimates, alerts and when to leave', () => {
+  const late = {
+    ...api['/stops/310009/arrivals'],
+    arrivals: [
+      {
+        ...api['/stops/310009/arrivals'].arrivals[0],
+        estimated_arrival: '2026-12-19T19:08:00Z',
+      },
+    ],
+  };
+  const alerts = {
+    available: true,
+    alerts: [
+      {
+        id: 'a',
+        header: 'Desvio na linha 4600',
+        description: 'Obras na via.',
+        effect: 'DETOUR',
+        line_ids: ['4600'],
+        stop_ids: [],
+      },
+    ],
+  };
+
+  afterEach(() => {
+    window.localStorage.clear();
+  });
+
+  it('shows the official estimate, how late it is, and the alerts', async () => {
+    stubApi({
+      ...api,
+      '/stops/310009/arrivals': late,
+      '/alerts?line_id=4600&stop_id=310009': alerts,
+    });
+
+    renderAt('/paragens/310009');
+
+    expect(
+      await screen.findByText('Estimativa oficial · previsto 19:05, 3 min depois'),
+    ).toBeInTheDocument();
+    expect(screen.getByText('28 min', { selector: '.wait' })).toBeInTheDocument();
+    expect(await screen.findByText('Desvio na linha 4600')).toBeInTheDocument();
+  });
+
+  it('says when to leave, as an estimate', async () => {
+    vi.stubGlobal('navigator', {
+      geolocation: {
+        getCurrentPosition: (found: PositionCallback) => {
+          found({ coords: { latitude: 38.75, longitude: -8.96 } } as GeolocationPosition);
+        },
+      },
+    });
+    stubApi({ ...api, '/stops/310009/arrivals': late });
+    renderAt('/paragens/310009');
+
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Calcular com a minha localização' }),
+    );
+
+    // 28 minutes to the bus, 1 to walk, 3 of margin.
+    expect(await screen.findByText('Deves sair dentro de 24 minutos.')).toBeInTheDocument();
+    expect(screen.getByText(/São estimativas, não garantias/)).toBeInTheDocument();
+  });
+
+  it('says when the alerts cannot be had', async () => {
+    stubApi({ ...api, '/alerts?line_id=4600': { available: false, alerts: [] } });
+
+    renderAt('/linhas/4600');
+
+    expect(
+      await screen.findByText('Não foi possível obter os avisos de serviço.'),
+    ).toBeInTheDocument();
+  });
+
+  it('shows only the favourite lines on the map until asked for all', async () => {
+    window.localStorage.setItem('pontual-favourites', '[{"type":"line","id":"9999"}]');
+    stubApi(api);
+    renderAt('/mapa');
+    fireEvent.click(await screen.findByRole('button', { name: 'Todos os autocarros' }));
+
+    expect(await screen.findByRole('button', { name: 'autocarro v1' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'As minhas linhas' }));
+    expect(screen.queryByRole('button', { name: 'autocarro v1' })).not.toBeInTheDocument();
   });
 });

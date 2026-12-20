@@ -93,11 +93,15 @@ class CarrisClient:
         )
 
     async def fetch_vehicles(self) -> list[JsonValue]:
+        return await self.fetch_list("vehicles")
+
+    async def fetch_list(self, path: str) -> list[JsonValue]:
+        """A JSON list from the API, behind the circuit breaker."""
         if self._breaker.is_open:
             UPSTREAM_ERRORS.labels(kind="circuit_open").inc()
             raise CircuitOpenError("circuit breaker is open")
         try:
-            payload = await self._get_list("vehicles")
+            payload = await self._get_list(path)
         except UpstreamError:
             self._breaker.record_failure()
             raise

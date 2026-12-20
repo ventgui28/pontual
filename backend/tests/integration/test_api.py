@@ -1,11 +1,12 @@
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
 
 import pytest
 from helpers import FIXTURES, Record, moved
-from httpx import ASGITransport, AsyncClient
+from httpx import ASGITransport, AsyncClient, MockTransport, Request, Response
 from redis.asyncio import Redis
+from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncEngine
 
 from pontual.api.app import create_app
@@ -19,14 +20,26 @@ from pontual.ingestor.snapshot import Snapshot
 NOON = datetime(2026, 12, 19, 12, 0, tzinfo=UTC)
 
 
+Handler = Callable[[Request], Response]
+
+
+def unreachable(request: Request) -> Response:
+    return Response(503)
+
+
 @asynccontextmanager
 async def api(
-    database_url: str, redis_url: str, now: datetime = NOON, limit: int = 1000
+    database_url: str,
+    redis_url: str,
+    now: datetime = NOON,
+    limit: int = 1000,
+    upstream: Handler | None = None,
 ) -> AsyncIterator[AsyncClient]:
     settings = ApiSettings(
         database_url=database_url, redis_url=redis_url, rate_limit_per_minute=limit
     )
-    app = create_app(settings, now=lambda: now)
+    transport = MockTransport(upstream or unreachable)
+    app = create_app(settings, now=lambda: now, transport=transport)
     async with (
         app.router.lifespan_context(app),
         AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client,
@@ -211,3 +224,95 @@ async def test_rate_limit(
     assert last.status_code == 429
     assert int(last.headers["retry-after"]) >= 1
     assert health.status_code == 200
+
+
+async def test_arrivals_carry_the_official_estimate(
+    client: AsyncClient, migrated_url: str, redis_url: str, redis: Redis
+) -> None:
+    stop = (await client.get("/api/v1/stops", params={"q": "fabrica"})).json()[0]["id"]
+    path = f"/api/v1/stops/{stop}/arrivals"
+    plain = (await client.get(path)).json()
+    assert plain["estimates_available"] is False
+    first = plain["arrivals"][0]
+    expected = datetime.fromisoformat(first["scheduled_arrival"]) + timedelta(minutes=3)
+    asked: list[str] = []
+
+    def upstream(request: Request) -> Response:
+        asked.append(request.url.path)
+        record = {"trip_id": first["trip_id"], "estimated_arrival_unix": expected.timestamp()}
+        return Response(200, json=[record])
+
+    await redis.flushall()
+    async with api(migrated_url, redis_url, upstream=upstream) as live:
+        body = (await live.get(path)).json()
+        await live.get(path)
+
+    assert body["estimates_available"] is True
+    found = next(a for a in body["arrivals"] if a["trip_id"] == first["trip_id"])
+    assert datetime.fromisoformat(found["estimated_arrival"]) == expected
+    # The second request was answered from the cache.
+    assert asked == [f"/v2/arrivals/by_stop/{stop}"]
+
+
+async def test_alerts_are_filtered_by_line_and_stop(
+    client: AsyncClient, migrated_url: str, redis_url: str, redis: Redis
+) -> None:
+    def alert(title: str, route: str, stop: str) -> Record:
+        return {
+            "header_text": {"translation": [{"language": "pt", "text": title}]},
+            "informed_entity": [{"route_id": route, "stop_id": stop}],
+        }
+
+    def upstream(request: Request) -> Response:
+        return Response(
+            200, json=[alert("Um", "[X]1253_0", "111111"), alert("Dois", "[X]9999_0", "222222")]
+        )
+
+    await redis.flushall()
+    async with api(migrated_url, redis_url, upstream=upstream) as live:
+        by_line = (await live.get("/api/v1/alerts", params={"line_id": "1253"})).json()
+        by_stop = (await live.get("/api/v1/alerts", params={"stop_id": "222222"})).json()
+        every = (await live.get("/api/v1/alerts")).json()
+
+    assert [a["header"] for a in by_line["alerts"]] == ["Um"]
+    assert [a["header"] for a in by_stop["alerts"]] == ["Dois"]
+    assert len(every["alerts"]) == 2
+
+
+async def test_alerts_admit_when_the_source_is_down(client: AsyncClient) -> None:
+    body = (await client.get("/api/v1/alerts")).json()
+
+    assert body == {"available": False, "alerts": []}
+
+
+async def test_live_data_is_also_found_under_old_stop_ids(
+    client: AsyncClient, migrated_url: str, redis_url: str, redis: Redis, engine: AsyncEngine
+) -> None:
+    stop = (await client.get("/api/v1/stops", params={"q": "fabrica"})).json()[0]["id"]
+    path = f"/api/v1/stops/{stop}/arrivals"
+    first = (await client.get(path)).json()["arrivals"][0]
+    expected = datetime.fromisoformat(first["scheduled_arrival"]) + timedelta(minutes=3)
+    async with engine.begin() as connection:
+        await connection.execute(
+            text("INSERT INTO stop_alias (alias, stop_id) VALUES ('000001', :stop)"),
+            {"stop": stop},
+        )
+
+    def upstream(request: Request) -> Response:
+        if request.url.path.endswith("/alerts"):
+            title = {"translation": [{"language": "pt", "text": "Antigo"}]}
+            entity = [{"route_id": "[X]9999_0", "stop_id": "000001"}]
+            return Response(200, json=[{"header_text": title, "informed_entity": entity}])
+        if request.url.path.endswith("/000001"):
+            record = {"trip_id": first["trip_id"], "estimated_arrival_unix": expected.timestamp()}
+            return Response(200, json=[record])
+        return Response(200, json=[])
+
+    await redis.flushall()
+    async with api(migrated_url, redis_url, upstream=upstream) as live:
+        body = (await live.get(path)).json()
+        alerts = (await live.get("/api/v1/alerts", params={"stop_id": stop})).json()
+
+    found = next(a for a in body["arrivals"] if a["trip_id"] == first["trip_id"])
+    assert datetime.fromisoformat(found["estimated_arrival"]) == expected
+    assert [a["header"] for a in alerts["alerts"]] == ["Antigo"]

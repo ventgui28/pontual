@@ -1,4 +1,4 @@
-import type { Line, Pattern, Vehicle } from '../api/types';
+import type { Line, Pattern, PatternStop, Vehicle } from '../api/types';
 
 /** Where the vehicle comes from and goes to, as far as the line name and headsign tell. */
 export function direction(line: Line | undefined, headsign: string | null): [string, string] {
@@ -13,7 +13,7 @@ export function direction(line: Line | undefined, headsign: string | null): [str
 }
 
 /** The stop after the one closest to the vehicle: an approximation from positions alone. */
-export function nextStopName(pattern: Pattern | undefined, vehicle: Vehicle): string | null {
+export function nextStop(pattern: Pattern | undefined, vehicle: Vehicle): PatternStop | undefined {
   const stops = pattern?.stops ?? [];
   let nearest = -1;
   let best = Infinity;
@@ -24,7 +24,7 @@ export function nextStopName(pattern: Pattern | undefined, vehicle: Vehicle): st
       nearest = index;
     }
   });
-  return (stops[nearest + 1] ?? stops[nearest])?.name ?? null;
+  return stops[nearest + 1] ?? stops[nearest];
 }
 
 /** The vehicle on a known path that is closest to the centre of the default view. */

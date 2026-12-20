@@ -138,6 +138,18 @@ def reduce_feed(source: Path, target: Path, vehicles: Sequence[Vehicle]) -> set[
     return trip_ids
 
 
+def reduce_arrivals(arrivals: Sequence[Vehicle], keep: int = 10) -> list[Vehicle]:
+    """A few arrivals, those with an official estimate first."""
+    live = [a for a in arrivals if a.get("estimated_arrival_unix")]
+    other = [a for a in arrivals if not a.get("estimated_arrival_unix")]
+    return [*live[:3], *other][:keep]
+
+
+def reduce_alerts(alerts: Sequence[Vehicle], keep: int = 6) -> list[Vehicle]:
+    """The smallest alerts, which keeps the fixture readable."""
+    return sorted(alerts, key=lambda a: len(json.dumps(a)))[:keep]
+
+
 def download(client: httpx.Client, path: str, target: Path) -> None:
     with client.stream("GET", path) as response:
         response.raise_for_status()
@@ -169,6 +181,18 @@ def main() -> None:
         vehicles: list[Vehicle] = response.json()
 
         FIXTURES_DIR.mkdir(parents=True, exist_ok=True)
+        stop = next(s for v in vehicles if (s := str(v.get("stop_id", ""))).isdigit())
+        for name, path, reduce in (
+            ("arrivals.json", f"/arrivals/by_stop/{stop}", reduce_arrivals),
+            ("alerts.json", "/alerts", reduce_alerts),
+        ):
+            live = client.get(path)
+            live.raise_for_status()
+            (FIXTURES_DIR / name).write_text(
+                json.dumps(reduce(live.json()), ensure_ascii=False, indent=1) + "\n",
+                encoding="utf-8",
+                newline="\n",
+            )
         trip_ids = reduce_feed(source, FIXTURES_DIR / "gtfs.zip", vehicles)
         reduced = reduce_vehicles(vehicles, trip_ids)
         (FIXTURES_DIR / "vehicles.json").write_text(

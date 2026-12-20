@@ -3,7 +3,15 @@ import { Link } from 'react-router';
 
 import { useArrivals } from '../hooks/queries';
 import { lisbonTime, waitText } from '../lib/format';
+import { delayMinutes } from '../lib/leave';
 import { QueryState } from './QueryState';
+
+function note(minutes: number): string {
+  if (minutes === 0) {
+    return 'a horas';
+  }
+  return minutes > 0 ? `${String(minutes)} min depois` : `${String(-minutes)} min antes`;
+}
 
 /** The next buses at a stop, soonest first. The wait is the thing to read. */
 export function Arrivals({ stopId, limit }: { stopId: string; limit: number }) {
@@ -18,20 +26,33 @@ export function Arrivals({ stopId, limit }: { stopId: string; limit: number }) {
       {arrivals.data && arrivals.isError && (
         <p className="stale">Não foi possível atualizar. Os tempos podem estar desatualizados.</p>
       )}
+      {arrivals.data?.estimates_available === false && (
+        <p className="hint">Sem estimativas oficiais de momento: só o horário previsto.</p>
+      )}
       {arrivals.data && found.length === 0 && <p>Sem passagens previstas.</p>}
       <ul>
-        {found.slice(0, all ? undefined : limit).map((arrival) => (
-          <li key={`${arrival.trip_id} ${arrival.scheduled_arrival}`}>
-            <Link className="tag" to={`/linhas/${encodeURIComponent(arrival.line_id)}`}>
-              {arrival.line_id}
-            </Link>
-            <span className="where">
-              <strong>{arrival.headsign ?? 'Destino desconhecido'}</strong>
-              <small>Previsto às {lisbonTime(arrival.scheduled_arrival)}</small>
-            </span>
-            <span className="wait">{waitText(arrival.scheduled_arrival, now)}</span>
-          </li>
-        ))}
+        {found.slice(0, all ? undefined : limit).map((arrival) => {
+          const delay = delayMinutes(arrival);
+          const scheduled = lisbonTime(arrival.scheduled_arrival);
+          return (
+            <li key={`${arrival.trip_id} ${arrival.scheduled_arrival}`}>
+              <Link className="tag" to={`/linhas/${encodeURIComponent(arrival.line_id)}`}>
+                {arrival.line_id}
+              </Link>
+              <span className="where">
+                <strong>{arrival.headsign ?? 'Destino desconhecido'}</strong>
+                <small>
+                  {delay === null
+                    ? `Horário previsto: ${scheduled}`
+                    : `Estimativa oficial · previsto ${scheduled}, ${note(delay)}`}
+                </small>
+              </span>
+              <span className="wait">
+                {waitText(arrival.estimated_arrival ?? arrival.scheduled_arrival, now)}
+              </span>
+            </li>
+          );
+        })}
       </ul>
       {found.length > limit && (
         <button
