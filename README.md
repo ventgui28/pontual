@@ -7,11 +7,14 @@ Acompanhamento em tempo real e pontualidade dos autocarros da Carris Metropolita
 
 ## O que já faz
 
-- Mapa ao vivo com todos os autocarros, filtro por linha e lista alternativa ao mapa.
-- Páginas de linha (percurso e paragens) e de paragem (próximas passagens do horário oficial).
+- Início com os próximos autocarros perto de ti e os teus favoritos, sem conta.
+- Chegadas com a estimativa oficial quando existe, avisos de serviço e “quando devo sair”.
+- Mapa ao vivo, páginas de linha e de paragem.
+- Atrasos observados e estatísticas de pontualidade.
+- Instalável no telemóvel.
 - API só de leitura, documentada em `http://127.0.0.1:8000/api/docs`.
 
-O cálculo de atrasos e as estatísticas vêm nas fases seguintes.
+As rotinas com notificações e a previsão própria vêm na fase seguinte.
 
 ## Correr localmente
 
@@ -20,7 +23,7 @@ Precisas de Docker, [uv](https://docs.astral.sh/uv/), Node 26 e make.
 ```sh
 cp .env.example .env
 make install
-make dev    # Postgres e Redis, migrações, ingestor, API e site
+make dev    # Postgres e Redis, migrações, ingestor, atrasos, API e site
 ```
 
 O site fica em `http://localhost:5173`. No primeiro arranque o ingestor descarrega os horários
@@ -34,6 +37,13 @@ make lint
 
 O ingestor expõe métricas Prometheus em `http://127.0.0.1:9101/metrics` e a API em
 `http://127.0.0.1:8000/metrics`.
+
+## Atrasos
+
+O `delay-worker` compara a hora a que cada autocarro passa nas paragens com o horário. Uma passagem
+conta como **a horas** entre 1 minuto adiantado e 5 minutos atrasado. Só se mostram estatísticas
+com pelo menos 20 passagens. O método e as limitações estão no
+[ADR 0005](docs/adr/0005-passage-detection.md).
 
 ## Dados e atribuição
 

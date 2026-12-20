@@ -46,6 +46,23 @@ class IngestRun(Base):
     error: Mapped[str | None]
 
 
+class StopPassage(Base):
+    """When a trip was seen to pass a stop. One row per trip, stop and day."""
+
+    __tablename__ = "stop_passage"
+    __table_args__ = (UniqueConstraint("trip_id", "sequence", "scheduled_at"),)
+
+    trip_id: Mapped[str] = mapped_column(primary_key=True)
+    sequence: Mapped[int] = mapped_column(primary_key=True)
+    scheduled_at: Mapped[datetime] = mapped_column(primary_key=True)
+    passed_at: Mapped[datetime]
+    stop_id: Mapped[str]
+    line_id: Mapped[str]
+    vehicle_id: Mapped[str]
+    delay_s: Mapped[int]
+    method: Mapped[str]
+
+
 class GtfsFeed(Base):
     __tablename__ = "gtfs_feed"
 

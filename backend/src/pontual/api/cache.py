@@ -9,6 +9,7 @@ STATIC_MAX_AGE = 3600
 ARRIVALS_MAX_AGE = 15
 VEHICLES_MAX_AGE = 5
 ALERTS_MAX_AGE = 60
+STATS_MAX_AGE = 600
 
 
 def _matches(header: str | None, etag: str) -> bool:

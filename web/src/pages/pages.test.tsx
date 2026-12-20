@@ -271,12 +271,12 @@ describe('stops page', () => {
 });
 
 describe('statistics and about pages', () => {
-  it('draws no conclusions without data', () => {
-    stubApi(api);
+  it('draws no conclusions without data', async () => {
+    stubStats({ ...statRows('x'), passages: 3, rows: [] });
     renderAt('/estatisticas');
 
     expect(
-      screen.getByRole('heading', { name: 'Ainda sem dados suficientes' }),
+      await screen.findByRole('heading', { name: 'Ainda sem dados suficientes' }),
     ).toBeInTheDocument();
     expect(screen.queryByText(/%/)).not.toBeInTheDocument();
   });
@@ -458,5 +458,52 @@ describe('installable app', () => {
 
     expect(await screen.findByText(/Estás sem ligação à internet/)).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Instalar no telemóvel' })).toBeInTheDocument();
+  });
+});
+
+function statRows(key: string) {
+  return {
+    first: '2026-12-13',
+    last: '2026-12-19',
+    min_samples: 20,
+    passages: 50,
+    rows: [{ key, n: 50, avg_delay_s: 120, pct_on_time: 80 }],
+  };
+}
+
+/** The statistics paths carry dates, so they are matched by their start. */
+function stubStats(body: object) {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn((url: string) =>
+      Promise.resolve(
+        new Response(JSON.stringify(url.includes('/stats/') ? body : { data_age_s: 1 })),
+      ),
+    ),
+  );
+}
+
+describe('statistics and late buses', () => {
+  it('shows punctuality once there is enough data', async () => {
+    stubStats(statRows('4600'));
+
+    renderAt('/estatisticas');
+
+    expect(await screen.findByText('Linhas mais pontuais')).toBeInTheDocument();
+    expect(screen.getAllByText('2 min atrasado').length).toBeGreaterThan(0);
+  });
+
+  it('suggests another bus to the same place when one is very late', async () => {
+    const [first] = api['/stops/310009/arrivals'].arrivals;
+    const late = { ...first, estimated_arrival: '2026-12-19T19:30:00Z' };
+    const other = { ...first, trip_id: 'other', scheduled_arrival: '2026-12-19T19:10:00Z' };
+    stubApi({
+      ...api,
+      '/stops/310009/arrivals': { ...api['/stops/310009/arrivals'], arrivals: [other, late] },
+    });
+
+    renderAt('/paragens/310009');
+
+    expect(await screen.findByText(/vem 25 min atrasado/)).toBeInTheDocument();
   });
 });

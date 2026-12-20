@@ -10,7 +10,8 @@ import { FavouritesPage } from './pages/FavouritesPage';
 import { HomePage } from './pages/HomePage';
 import { MapPage } from './pages/MapPage';
 import { NotFoundPage } from './pages/NotFoundPage';
-import { MorePage, SearchPage, StatisticsPage } from './pages/SimplePages';
+import { MorePage, SearchPage } from './pages/SimplePages';
+import { StatisticsPage } from './pages/StatisticsPage';
 import { StopsPage } from './pages/StopsPage';
 
 export function AppRoutes() {

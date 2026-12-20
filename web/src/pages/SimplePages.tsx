@@ -1,6 +1,5 @@
 import { Link, useNavigate } from 'react-router';
 
-import { Attribution } from '../components/Attribution';
 import { Icon, type IconName } from '../components/Icon';
 import { SearchBox } from '../components/SearchBox';
 import { useLines } from '../hooks/queries';
@@ -55,36 +54,6 @@ export function MorePage() {
           principal”.
         </p>
       </section>
-    </div>
-  );
-}
-
-const COMING = [
-  'Linhas e paragens mais e menos pontuais',
-  'Atrasos médios e comparação entre linhas',
-  'Resultados por município',
-  'Horas e dias com mais atrasos',
-  'Evolução da pontualidade ao longo do tempo',
-];
-
-export function StatisticsPage() {
-  useDocumentTitle('Estatísticas');
-  return (
-    <div className="page">
-      <h1>Estatísticas</h1>
-      <section className="panel">
-        <h2>Ainda sem dados suficientes</h2>
-        <p>
-          O Pontual ainda não calcula atrasos, por isso não apresenta conclusões sobre a
-          pontualidade. Quando houver dados suficientes, vais encontrar aqui:
-        </p>
-        <ul>
-          {COMING.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
-      </section>
-      <Attribution />
     </div>
   );
 }

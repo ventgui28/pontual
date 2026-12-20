@@ -7,6 +7,7 @@ import type {
   Line,
   LineDetail,
   Stop,
+  Stats,
   Status,
   StopDetail,
   Vehicles,
@@ -118,5 +119,13 @@ export function useAlerts(lineIds: string[], stopIds: string[]) {
     queryFn: ({ signal }) => getJson<Alerts>(`/alerts?${query}`, signal),
     enabled: query !== '',
     refetchInterval: 120_000,
+  });
+}
+
+export function useStats(path: string) {
+  return useQuery({
+    queryKey: ['stats', path],
+    queryFn: ({ signal }) => getJson<Stats>(path, signal),
+    staleTime: 600_000,
   });
 }

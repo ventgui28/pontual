@@ -51,7 +51,8 @@ async def test_migration_creates_hypertables_and_policies(engine: AsyncEngine) -
         "WHERE hypertable_name IN ('vehicle_position', 'ingest_run')"
     )
 
-    assert await count(engine, hypertables) == 2
+    # Two here, plus stop_passage and the two tables behind the delay aggregates.
+    assert await count(engine, hypertables) >= 3
     assert await count(engine, jobs) == 3
 
 

@@ -3,7 +3,7 @@ COMPOSE = docker compose -f docker-compose.dev.yml
 BACKEND = uv run --directory backend
 WEB = npm --prefix web run
 
-.PHONY: install dev dev-web migrate ingest api gtfs down test test-backend test-web lint lint-backend lint-web fmt
+.PHONY: install dev dev-web migrate ingest delays api gtfs down test test-backend test-web lint lint-backend lint-web fmt
 
 install:
 	uv sync --directory backend
@@ -12,7 +12,7 @@ install:
 dev:
 	$(COMPOSE) up -d --wait
 	$(MAKE) migrate
-	$(MAKE) -j3 dev-web ingest api
+	$(MAKE) -j4 dev-web ingest delays api
 
 dev-web:
 	$(WEB) dev
@@ -28,6 +28,9 @@ api:
 
 ingest:
 	$(BACKEND) python -m pontual.ingestor
+
+delays:
+	$(BACKEND) python -m pontual.delays
 
 down:
 	$(COMPOSE) down

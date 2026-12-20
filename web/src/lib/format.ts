@@ -37,3 +37,18 @@ export function waitText(at: string, now: string): string {
     ? `${String(minutes)} min`
     : `${String(Math.floor(minutes / 60))} h ${String(minutes % 60).padStart(2, '0')}`;
 }
+
+/** An average delay in words; under half a minute is on time. */
+export function delayText(seconds: number): string {
+  const minutes = Math.round(Math.abs(seconds) / 60);
+  if (minutes === 0) {
+    return 'a horas';
+  }
+  return `${String(minutes)} min ${seconds > 0 ? 'atrasado' : 'adiantado'}`;
+}
+
+/** The first day of a period of so many days that ends today, in Lisbon. */
+export function since(days: number): string {
+  const from = new Date(Date.now() - (days - 1) * 86_400_000);
+  return from.toLocaleDateString('sv-SE', { timeZone: 'Europe/Lisbon' });
+}

@@ -405,3 +405,50 @@ header .system {
   font-weight: 600;
   text-align: center;
 }
+
+/* Punctuality tables and late buses. */
+.statistics .panel {
+  overflow-x: auto;
+}
+
+.stats {
+  width: 100%;
+  margin-bottom: 1rem;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.stats caption {
+  padding: 0.25rem 0;
+  font-weight: 700;
+  text-align: left;
+}
+
+.stats th,
+.stats td {
+  padding: 0.4rem 0.5rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.stats meter {
+  width: 4rem;
+  margin-right: 0.4rem;
+}
+
+@media (max-width: 30rem) {
+  .stats meter {
+    display: none;
+  }
+}
+
+.alternative {
+  padding: 0.75rem;
+  border: 2px solid var(--late);
+  border-radius: var(--radius);
+  font-weight: 600;
+}
+
+.statistics .segmented {
+  grid-template-columns: repeat(3, 1fr);
+}

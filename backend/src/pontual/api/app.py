@@ -13,7 +13,7 @@ from sqlalchemy.ext.asyncio import create_async_engine
 
 from pontual.api import problems, ratelimit
 from pontual.api.deps import PREFIX, Services
-from pontual.api.routers import alerts, lines, status, stops, vehicles
+from pontual.api.routers import alerts, lines, stats, status, stops, vehicles
 from pontual.api.upstream import Upstream
 from pontual.carris.client import CarrisClient
 from pontual.config import ApiSettings
@@ -75,6 +75,7 @@ def create_app(
         vehicles.router,
         status.router,
         alerts.router,
+        stats.router,
     ):
         app.include_router(router)
     app.include_router(status.internal)

@@ -59,6 +59,14 @@ export interface Arrivals {
   estimates_available: boolean;
 }
 
+export interface Stats {
+  first: string;
+  last: string;
+  min_samples: number;
+  passages: number;
+  rows: { key: string; n: number; avg_delay_s: number; pct_on_time: number }[];
+}
+
 export interface Alert {
   id: string;
   header: string;

@@ -68,6 +68,24 @@ class Arrivals(BaseModel):
     estimates_available: bool
 
 
+class StatRow(BaseModel):
+    # A line, an hour ("08"), a date or a municipality, depending on the endpoint.
+    key: str
+    n: int
+    avg_delay_s: int
+    pct_on_time: float
+
+
+class Stats(BaseModel):
+    first: date
+    last: date
+    # Groups with fewer passages are not listed.
+    min_samples: int
+    # All passages of the period, listed or not.
+    passages: int
+    rows: list[StatRow]
+
+
 class Alert(BaseModel):
     id: str
     header: str

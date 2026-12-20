@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 
 import { useArrivals } from '../hooks/queries';
 import { lisbonTime, waitText } from '../lib/format';
-import { delayMinutes } from '../lib/leave';
+import { alternative, delayMinutes } from '../lib/leave';
 import { QueryState } from './QueryState';
 
 function note(minutes: number): string {
@@ -20,11 +20,19 @@ export function Arrivals({ stopId, limit }: { stopId: string; limit: number }) {
   const found = arrivals.data?.arrivals ?? [];
   const now = arrivals.data?.generated_at ?? '';
 
+  const late = alternative(found);
   return (
     <div className="arrivals">
       <QueryState pending={arrivals.isPending} error={arrivals.data ? null : arrivals.error} />
       {arrivals.data && arrivals.isError && (
         <p className="stale">Não foi possível atualizar. Os tempos podem estar desatualizados.</p>
+      )}
+      {late && (
+        <p className="alternative">
+          O {late.late.line_id} vem {delayMinutes(late.late)} min atrasado. Para o mesmo destino, o{' '}
+          {late.other.line_id} chega antes:{' '}
+          {waitText(late.other.estimated_arrival ?? late.other.scheduled_arrival, now)}.
+        </p>
       )}
       {arrivals.data?.estimates_available === false && (
         <p className="hint">Sem estimativas oficiais de momento: só o horário previsto.</p>

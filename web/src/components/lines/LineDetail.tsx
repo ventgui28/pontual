@@ -101,7 +101,7 @@ export function LineDetail({ line }: { line: Detail }) {
         {tab === 'departures' && <Departures line={line} pattern={pattern} onSwap={swap} />}
         {tab === 'route' && <Route line={line} />}
         {tab === 'stops' && <Stops line={line} />}
-        {tab === 'punctuality' && <Punctuality />}
+        {tab === 'punctuality' && <Punctuality lineId={line.id} />}
       </div>
     </>
   );

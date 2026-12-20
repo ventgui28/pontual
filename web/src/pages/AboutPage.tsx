@@ -19,7 +19,11 @@ const STEPS: [IconName, string, string][] = [
     'Posições em tempo real e horários (GTFS) da Carris Metropolitana.',
   ],
   ['database', 'Armazenamento', 'Dados atuais e históricos em PostgreSQL + PostGIS.'],
-  ['gear', 'Processamento', 'Cálculo de atrasos, agregados e previsões (em construção).'],
+  [
+    'gear',
+    'Processamento',
+    'Cálculo de atrasos e agregados por hora e por dia. Previsões em construção.',
+  ],
   ['monitor', 'Plataforma', 'Mapa, horários, linhas e paragens.'],
 ];
 
@@ -99,8 +103,9 @@ export function AboutPage() {
           paragem mais imprevisível da minha zona?”.
         </p>
         <p className="soon">
-          Em construção: os atrasos, as estatísticas e as previsões ainda não são calculados. Este
-          projeto não tem ligação à Carris Metropolitana nem à TML.
+          Os atrasos são calculados a partir das posições dos autocarros e são aproximados: só há
+          estatísticas com pelo menos 20 passagens. As previsões próprias ainda estão em construção.
+          Este projeto não tem ligação à Carris Metropolitana nem à TML.
         </p>
       </div>
       <img

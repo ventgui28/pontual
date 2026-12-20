@@ -3,10 +3,11 @@ import { Link } from 'react-router';
 
 import type { LineDetail, Pattern } from '../../api/types';
 import { useArrivals, useVehicles } from '../../hooks/queries';
-import { lisbonTime, waitText } from '../../lib/format';
+import { lisbonTime, waitText, since } from '../../lib/format';
 import { direction, length } from '../../lib/route';
 import { Alerts } from '../Alerts';
 import { Icon, type IconName } from '../Icon';
+import { HourlyPunctuality } from '../Punctuality';
 import { QueryState } from '../QueryState';
 
 const DEPARTURES = 5;
@@ -149,14 +150,13 @@ export function Departures({ line, pattern, onSwap }: Props) {
   );
 }
 
-export function Punctuality() {
+export function Punctuality({ lineId }: { lineId: string }) {
   return (
     <div className="panel">
-      <Card icon="chart" title="Ainda sem dados suficientes" />
-      <p>
-        O Pontual ainda não calcula atrasos. Quando houver dados suficientes, a pontualidade desta
-        linha aparece aqui.
-      </p>
+      <Card icon="chart" title="Pontualidade" />
+      <HourlyPunctuality
+        path={`/stats/lines/${encodeURIComponent(lineId)}/hourly?from=${since(30)}`}
+      />
     </div>
   );
 }
