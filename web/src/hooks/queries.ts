@@ -1,11 +1,19 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { getJson } from '../api/client';
-import type { Arrivals, Line, LineDetail, Stop, StopDetail, Vehicles } from '../api/types';
+import type { Arrivals, Line, LineDetail, Stop, Status, StopDetail, Vehicles } from '../api/types';
 
 export const VEHICLES_EVERY_MS = 10_000;
 const ARRIVALS_EVERY_MS = 30_000;
 const STATIC_STALE_MS = 3_600_000;
+
+export function useStatus() {
+  return useQuery({
+    queryKey: ['status'],
+    queryFn: ({ signal }) => getJson<Status>('/status', signal),
+    refetchInterval: ARRIVALS_EVERY_MS,
+  });
+}
 
 export function useLines() {
   return useQuery({
@@ -25,9 +33,22 @@ export function useLine(lineId: string | null) {
   });
 }
 
+/** Shown before any search: stops at stations, the busy ones. */
+export const HUBS = '(Estação';
+
+export function useStopList(q: string) {
+  const path = `q=${encodeURIComponent(q.length >= 2 ? q : HUBS)}`;
+  return useQuery({
+    queryKey: ['stop-list', path],
+    queryFn: ({ signal }) => getJson<Stop[]>(`/stops?${path}&limit=100`, signal),
+    staleTime: STATIC_STALE_MS,
+  });
+}
+
 export function useStop(stopId: string) {
   return useQuery({
     queryKey: ['stop', stopId],
+    enabled: stopId !== '',
     queryFn: ({ signal }) => getJson<StopDetail>(`/stops/${encodeURIComponent(stopId)}`, signal),
     staleTime: STATIC_STALE_MS,
   });
@@ -45,6 +66,7 @@ export function useStopSearch(q: string) {
 export function useArrivals(stopId: string) {
   return useQuery({
     queryKey: ['arrivals', stopId],
+    enabled: stopId !== '',
     queryFn: ({ signal }) =>
       getJson<Arrivals>(`/stops/${encodeURIComponent(stopId)}/arrivals`, signal),
     refetchInterval: ARRIVALS_EVERY_MS,

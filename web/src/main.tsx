@@ -1,8 +1,12 @@
+import '@fontsource-variable/inter';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import { App } from './App';
 import './styles.css';
+import './dashboard.css';
+import './lines.css';
+import './pages.css';
 
 const root = document.getElementById('root');
 if (!root) {

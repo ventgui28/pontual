@@ -5,10 +5,10 @@ import { BrowserRouter, Route, Routes } from 'react-router';
 import { ApiError } from './api/client';
 import { Layout } from './components/Layout';
 import { AboutPage } from './pages/AboutPage';
-import { LinePage } from './pages/LinePage';
+import { LinesPage } from './pages/LinesPage';
 import { MapPage } from './pages/MapPage';
 import { NotFoundPage } from './pages/NotFoundPage';
-import { StopPage } from './pages/StopPage';
+import { RankingsPage } from './pages/RankingsPage';
 import { StopsPage } from './pages/StopsPage';
 
 export function AppRoutes() {
@@ -16,9 +16,11 @@ export function AppRoutes() {
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<MapPage />} />
-        <Route path="linhas/:lineId" element={<LinePage />} />
+        <Route path="linhas" element={<LinesPage />} />
+        <Route path="rankings" element={<RankingsPage />} />
+        <Route path="linhas/:lineId" element={<LinesPage />} />
         <Route path="paragens" element={<StopsPage />} />
-        <Route path="paragens/:stopId" element={<StopPage />} />
+        <Route path="paragens/:stopId" element={<StopsPage />} />
         <Route path="sobre" element={<AboutPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>

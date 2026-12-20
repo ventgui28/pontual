@@ -8,6 +8,8 @@ export interface VehiclePoint {
   lat: number;
   bearing: number | null;
   color: string;
+  line?: string;
+  status?: 'ok' | 'late' | 'very-late';
 }
 
 export interface Path {
@@ -30,6 +32,7 @@ export function vehiclePoints(vehicles: Vehicle[], lines: Line[]): VehiclePoint[
     lat: vehicle.lat,
     bearing: vehicle.bearing,
     color: colors.get(vehicle.line_id ?? '') ?? DEFAULT_COLOR,
+    ...(vehicle.line_id !== null && { line: vehicle.line_id }),
   }));
 }
 

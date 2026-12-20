@@ -7,8 +7,11 @@ export function NotFoundPage() {
   return (
     <>
       <h1>Página não encontrada</h1>
+      <p>Esta morada não existe ou mudou de sítio.</p>
       <p>
-        <Link to="/">Voltar ao mapa</Link>
+        <Link className="primary" to="/">
+          Voltar ao mapa
+        </Link>
       </p>
     </>
   );

@@ -37,6 +37,11 @@ export interface StopDetail extends Stop {
   lines: Line[];
 }
 
+export interface Status {
+  data_age_s: number | null;
+  active_vehicles: number;
+}
+
 export interface Arrival {
   trip_id: string;
   pattern_id: string;

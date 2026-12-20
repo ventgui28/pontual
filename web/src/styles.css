@@ -1,50 +1,87 @@
 :root {
+  /* Transit blue: line colours (red, yellow...) stay reserved for the buses. */
+  --primary: #1d4ed8;
+  --ink: #0f172a;
+  --muted: #475569;
+  --line: #e2e8f0;
+  --tint: #eef2ff;
+  --focus: #ea580c;
+  --surface: #ffffff;
+  --page: #f8fafc;
+  --warning: #fff4e0;
+  --warning-line: #8a4b00;
+  color-scheme: light;
+  --header: 3.5rem;
+  --footer: 2rem;
+  --radius: 0.75rem;
+  --shadow: 0 2px 12px rgb(0 0 0 / 0.16);
   font-family: system-ui, sans-serif;
   line-height: 1.5;
-  color: #1a1a1a;
-  background: #ffffff;
+  color: var(--ink);
+  background: var(--page);
+}
+
+:root[data-theme='dark'] {
+  --primary: #93b4ff;
+  --ink: #e8edf5;
+  --muted: #a7b3c6;
+  --line: #2b364a;
+  --tint: #24314a;
+  --focus: #fb923c;
+  --surface: #172033;
+  --page: #0b1120;
+  --warning: #3a2a0a;
+  --warning-line: #f0b35a;
+  --shadow: 0 2px 12px rgb(0 0 0 / 0.6);
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
 body {
   margin: 0;
 }
 
-header,
-main,
-footer {
-  max-width: 64rem;
-  margin: 0 auto;
-  padding: 0.5rem 1rem;
-}
-
-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 1rem;
-}
-
-.brand {
-  margin: 0;
-  font-size: 1.25rem;
-  font-weight: 700;
-}
-
-nav {
-  display: flex;
-  gap: 1rem;
-}
-
-nav a[aria-current='page'] {
-  font-weight: 700;
+h1,
+h2 {
+  line-height: 1.2;
 }
 
 a {
-  color: #0b4f9c;
+  color: var(--primary);
+}
+
+a,
+button,
+input {
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}
+
+.icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex: none;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 :focus-visible {
-  outline: 3px solid #d9480f;
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -57,24 +94,132 @@ a {
   position: static;
 }
 
-select,
 input,
 button {
   font: inherit;
-  min-height: 2.5rem;
+  min-height: 2.75rem;
   max-width: 100%;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  padding: 0 0.9rem;
+}
+
+button {
+  cursor: pointer;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .map {
   width: 100%;
   height: 65vh;
   min-height: 18rem;
+  border-radius: var(--radius);
+}
+
+button:hover {
+  background: var(--tint);
+}
+
+.search {
+  display: block;
+  position: relative;
+  width: 100%;
+}
+
+.search > .icon {
+  position: absolute;
+  top: 0.9rem;
+  left: 1.1rem;
+  color: var(--muted);
+}
+
+.search input {
+  width: 100%;
+  min-height: 3rem;
+  border: 0;
+  border-radius: 99rem;
+  padding: 0 1.25rem 0 3rem;
+  box-shadow: var(--shadow);
+}
+
+.results {
+  max-height: 45vh;
+  overflow-y: auto;
+  margin: 0.5rem 0 0;
+  padding: 0.35rem;
+  list-style: none;
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.results button,
+.results a,
+.results .empty {
+  display: block;
+  width: 100%;
+  padding: 0.5rem;
+  border: 0;
+  text-align: left;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.results button:hover,
+.results a:hover {
+  background: var(--tint);
+}
+
+.kind {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.card {
+  position: relative;
+  margin-top: 0.5rem;
+  padding: 0.75rem 3.5rem 0.75rem 1rem;
+}
+
+.card p {
+  margin: 0;
+}
+
+.card-title {
+  font-weight: 700;
+}
+
+.card-detail {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.card-close {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  top: 0.5rem;
+  right: 0.5rem;
+  width: 2.75rem;
+  padding: 0;
+  border: 0;
 }
 
 .notice {
   padding: 0.5rem 0.75rem;
-  border: 2px solid #8a4b00;
-  background: #fff4e0;
+  border: 2px solid var(--warning-line);
+  background: var(--warning);
 }
 
 .badge {
@@ -103,6 +248,7 @@ button {
 table {
   width: 100%;
   border-collapse: collapse;
+  background: var(--surface);
 }
 
 caption {
@@ -114,4 +260,222 @@ td {
   padding: 0.35rem 0.5rem;
   border-bottom: 1px solid #c8c8c8;
   text-align: left;
+}
+
+/* The map's own controls ship white. */
+[data-theme='dark'] .maplibregl-map .maplibregl-ctrl.maplibregl-ctrl-group,
+[data-theme='dark'] .maplibregl-map .maplibregl-ctrl.maplibregl-ctrl-attrib {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+[data-theme='dark'] .maplibregl-map .maplibregl-ctrl-attrib a {
+  color: var(--primary);
+}
+
+[data-theme='dark'] .maplibregl-ctrl-group button + button {
+  border-top-color: var(--line);
+}
+
+[data-theme='dark'] .maplibregl-ctrl-icon {
+  filter: invert(1);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.4rem);
+  }
+}
+
+.card,
+.results {
+  animation: rise 180ms ease-out;
+}
+
+/* Content pages: readable sections on cards. */
+main h1 {
+  font-size: clamp(1.6rem, 5vw, 2.1rem);
+  letter-spacing: -0.02em;
+}
+
+main h2 {
+  margin-top: 2rem;
+  font-size: 1.15rem;
+}
+
+.line-title {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.badge {
+  border-radius: 0.5rem;
+}
+
+.badges li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  margin-bottom: 0.5rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.badges .badge {
+  flex: none;
+}
+
+.table-scroll {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+caption {
+  padding: 0.75rem;
+  font-weight: 700;
+}
+
+th,
+td {
+  padding: 0.65rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+
+thead th {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.wait {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+main > details {
+  margin-bottom: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+main > details > summary {
+  min-height: 2.75rem;
+  padding: 0.65rem 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.timeline {
+  margin: 0 0 0.75rem 1.4rem;
+  padding: 0;
+  list-style: none;
+  border-left: 4px solid var(--line-color);
+}
+
+.timeline li {
+  position: relative;
+  padding: 0.35rem 0.75rem 0.35rem 1rem;
+}
+
+.timeline li::before {
+  content: '';
+  position: absolute;
+  top: 0.75rem;
+  left: -0.6rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  background: var(--surface);
+  border: 3px solid var(--line-color);
+  border-radius: 50%;
+}
+
+.stop-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.stop-form input {
+  flex: 1 1 14rem;
+}
+
+.primary,
+.primary:hover {
+  display: inline-block;
+  padding: 0.55rem 1.25rem;
+  color: #ffffff;
+  background: #1d4ed8;
+  border: 0;
+  border-radius: var(--radius);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.stop-list {
+  padding: 0;
+  list-style: none;
+}
+
+.stop-list li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  padding: 0.75rem 0.9rem;
+  margin-bottom: 0.5rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.stop-list a {
+  font-weight: 700;
+}
+
+.skeleton span {
+  display: block;
+  height: 2.75rem;
+  margin-bottom: 0.5rem;
+  background: var(--tint);
+  border-radius: var(--radius);
+  animation: breathe 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes breathe {
+  to {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+  }
+}
+
+/* The page's button styles must not reshape the map's own controls. */
+.maplibregl-map button {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+}
+
+/* Finger-sized map controls. */
+.maplibregl-map .maplibregl-ctrl-group button {
+  width: 2.75rem;
+  height: 2.75rem;
 }
