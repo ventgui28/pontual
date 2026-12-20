@@ -62,9 +62,9 @@ def test_invalid_time() -> None:
         feed.seconds("noon")
 
 
-def test_distances_are_converted_from_kilometres() -> None:
-    assert feed.metres("1.25") == 1250
-    assert feed.metres("") is None
+def test_distances_are_read_as_published() -> None:
+    assert feed.distance("1.25") == 1.25
+    assert feed.distance("") is None
 
 
 def test_dates_and_legacy_ids() -> None:
